@@ -1,0 +1,17 @@
+{
+ "name": "Historias de Jesús para niños",
+ "short_name": "Cuentos de Jesús",
+ "description": "Cinco cuentos animados de la Navidad para niños de 2 a 9 años.",
+ "lang": "es",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#1d2350",
+ "theme_color": "#1d2350",
+ "icons": [
+  {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+  {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+  {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+ ]
+}

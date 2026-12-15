@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1d2350">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cuentos de Jesús">
+<title>Historias de Jesús para niños</title>
+<meta name="claude:search" content="Libro de cuentos infantiles animados de la Navidad con cinco historias de Jesús: el ángel visita a María, Jesús nace en Belén, los pastores y los ángeles, Jesús niño en el templo y los sabios y la estrella. Una portada muestra los cinco cuentos y cada uno trae doce páginas con dibujos de caricatura que se mueven, personajes que saltan y brillan al tocarlos, páginas que se pasan deslizando y lectura en voz alta. Hecho para teléfono o tablet, en colores cálidos.">
+<style>
+@font-face{font-family:Fredoka;font-style:normal;font-weight:500 700;font-display:swap;src:url(fonts/fredoka-latin.woff2) format("woff2")}
+:root{color-scheme:dark;--card:#fff6e3;--ink:#3a2618;--gold:#f6c453;--accent:#e0684a;--night:#1d2350}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--night);color:var(--ink);font:18px/1.4 Fredoka,"Trebuchet MS",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+.deck{display:flex;height:100dvh;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.deck::-webkit-scrollbar{display:none}
+.page{flex:0 0 100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.scene{flex:1 1 auto;position:relative;overflow:hidden;min-height:0}
+.scene svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;display:block}
+.text{flex:none;margin:0 12px;padding:18px 22px;background:var(--card);border-radius:26px 26px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.18);position:relative;z-index:2}
+.text p{margin:0 auto;max-width:34ch;font-size:clamp(24px,6.4vw,36px);font-weight:600;line-height:1.28;text-align:center;text-wrap:balance}
+.text h1{margin:0 auto 6px;font-size:clamp(36px,10vw,58px);line-height:1.05;font-weight:700;text-align:center;color:#2a2a63}
+.text .sub{font-size:clamp(17px,4.4vw,22px);font-weight:500;color:#6b4a2f}
+.text .q{font-size:clamp(22px,5.6vw,32px)}
+.text .q b{color:var(--accent)}
+.text p.say.reading{color:#7a3b16}
+.text .restart{display:block;margin:14px auto 0;font:inherit;font-size:20px;font-weight:700;color:#fff;background:var(--accent);border:0;border-radius:999px;padding:12px 26px;min-height:52px;cursor:pointer}
+.spacer{flex:none;height:92px;background:var(--card);margin:0 12px}
+.nav{position:fixed;left:0;right:0;bottom:0;height:92px;display:flex;align-items:center;justify-content:space-between;padding:0 22px calc(env(safe-area-inset-bottom,0px));pointer-events:none;z-index:5}
+.nav button{pointer-events:auto}
+.arrow{width:68px;height:68px;border-radius:50%;border:0;background:var(--gold);color:#3a2618;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 0 #c9922a;transition:transform .12s,opacity .2s}
+.arrow:active{transform:translateY(3px);box-shadow:0 1px 0 #c9922a}
+.arrow[disabled]{opacity:.25}
+.arrow svg{width:34px;height:34px}
+.dots{display:flex;gap:7px;align-items:center}
+.dots i{width:10px;height:10px;border-radius:50%;background:#e4cfa7;transition:transform .25s,background .25s}
+.dots i.on{background:var(--accent);transform:scale(1.45)}
+.read{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:12px;z-index:6;display:flex;gap:8px;align-items:center;font:inherit;font-size:19px;font-weight:700;color:#3a2618;background:var(--card);border:3px solid var(--gold);border-radius:999px;padding:8px 18px 8px 12px;min-height:54px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.read svg{width:28px;height:28px}
+.read[aria-pressed=true]{background:var(--gold)}
+button:focus-visible{outline:4px solid #fff;outline-offset:3px}
+.move{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:12px;z-index:6;display:flex;gap:8px;align-items:center;font:inherit;font-size:17px;font-weight:700;color:#3a2618;background:var(--card);border:3px solid var(--gold);border-radius:999px;padding:8px 16px 8px 10px;min-height:54px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.move svg{width:26px;height:26px}
+.move .off{display:none}body.quiet .move .on{display:none}body.quiet .move .off{display:inline}
+@media(min-aspect-ratio:4/3) and (max-height:620px){.text p{font-size:clamp(20px,3.6vh+8px,30px)}.text{padding:12px 20px}}
+@media(min-width:900px){.text,.spacer{margin:0 auto;width:min(860px,94vw)}}
+
+
+/* ----- portada con los cinco cuentos ----- */
+.home{position:fixed;inset:0;overflow-y:auto;padding:calc(84px + env(safe-area-inset-top,0px)) 14px 40px;background:radial-gradient(ellipse at 50% 0%,#3a3f86 0%,#1d2350 60%)}
+body.story .home{display:none}
+body.home .deck,body.home .nav,body.home .read,body.home .back{display:none}
+.home h1{margin:0 auto 4px;max-width:900px;text-align:center;color:#fff6e3;font-size:clamp(32px,8vw,56px);line-height:1.05;font-weight:700}
+.home .lead{margin:0 auto 20px;text-align:center;color:#ffe2a8;font-size:clamp(18px,4.6vw,24px);font-weight:500}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:16px;max-width:1000px;margin:0 auto}
+.tile{display:flex;flex-direction:column;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:0;border-radius:24px;padding:0;overflow:hidden;cursor:pointer;box-shadow:0 6px 0 #c9922a,0 10px 24px rgba(0,0,0,.3);transition:transform .15s}
+.tile:active{transform:translateY(4px);box-shadow:0 2px 0 #c9922a}
+.thumb{position:relative;aspect-ratio:16/9;overflow:hidden}
+.thumb svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tile .num{position:absolute;top:10px;left:10px;width:42px;height:42px;border-radius:50%;background:var(--gold);color:#3a2618;display:grid;place-items:center;font-size:22px;font-weight:700;box-shadow:0 3px 0 #c9922a}
+.tile .info{padding:12px 16px 16px}
+.tile b{display:block;font-size:clamp(22px,5.4vw,27px);line-height:1.15;color:#2a2a63}
+.tile small{display:block;margin-top:4px;font-size:17px;font-weight:500;color:#8a5a34}
+.back{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:12px;z-index:6;display:flex;gap:8px;align-items:center;font:inherit;font-size:19px;font-weight:700;color:#3a2618;background:var(--card);border:3px solid var(--gold);border-radius:999px;padding:8px 18px 8px 12px;min-height:54px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.back svg{width:26px;height:26px}
+body.story .move{left:164px;padding:8px 12px}
+body.story .move span{display:none!important}
+.text p.long{font-size:clamp(20px,5vw,30px)}
+.text p.xlong{font-size:clamp(18px,4.4vw,27px)}
+.ends{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px}
+.ends button{font:inherit;font-size:19px;font-weight:700;border:0;border-radius:999px;padding:12px 22px;min-height:52px;cursor:pointer;color:#fff;background:var(--accent)}
+.ends button.alt{background:#3f86d6}
+.dots{gap:5px}.dots i{width:8px;height:8px}
+
+/* ----- animación: solo transform y opacidad ----- */
+svg *{transform-box:fill-box;transform-origin:center}
+.t{cursor:pointer}
+.bob{animation:bob 2.6s ease-in-out infinite}
+.walk{animation:walk .7s ease-in-out infinite}
+.blink{animation:blink 4.2s infinite}
+.tw{animation:tw 2.4s ease-in-out infinite}
+.ear{transform-origin:50% 100%;animation:ear 1.8s ease-in-out infinite}
+.ear2{transform-origin:50% 100%;animation:ear 1.8s ease-in-out .3s infinite}
+.legA{transform-origin:50% 0;animation:leg .7s ease-in-out infinite}
+.legB{transform-origin:50% 0;animation:leg .7s ease-in-out -.35s infinite}
+.drift{animation:drift 38s linear infinite}
+.drift2{animation:drift 52s linear -20s infinite}
+.sway{transform-origin:50% 100%;animation:sway 3.4s ease-in-out infinite}
+.breathe{animation:breathe 3s ease-in-out infinite}
+.heart{animation:rise 3s ease-out infinite}
+.heart2{animation:rise 3s ease-out 1.5s infinite}
+.flick{animation:flick 1.9s ease-in-out infinite}
+.unroll{transform-origin:50% 0;animation:unroll 4s ease-in-out infinite}
+.rays{animation:spin 40s linear infinite}
+.glow{animation:glow 3.2s ease-in-out infinite}
+.zzz{animation:zzz 3s ease-out infinite}
+.zzz2{animation:zzz 3s ease-out 1s infinite}
+.zzz3{animation:zzz 3s ease-out 2s infinite}
+.hop{animation:hop 2.2s ease-in-out infinite}
+.hop2{animation:hop 2.2s ease-in-out -1.1s infinite}
+.nod{transform-origin:20% 80%;animation:nod 3.6s ease-in-out infinite}
+.shooting{animation:shoot 7s ease-in 2s infinite}
+.float{animation:float 3.2s ease-in-out infinite}
+.ascend{animation:ascend 4.5s ease-in-out infinite}
+.wingL{transform-origin:100% 60%;animation:wingL 1.8s ease-in-out infinite}
+.wingR{transform-origin:0% 60%;animation:wingR 1.8s ease-in-out infinite}
+.wave{transform-origin:0% 100%;animation:wave 1.4s ease-in-out infinite}
+.waveL{transform-origin:100% 100%;animation:waveL 1.4s ease-in-out infinite}
+.flame{transform-origin:50% 100%;animation:flame .9s ease-in-out infinite}
+.saw{animation:saw .8s ease-in-out infinite}
+.shiver{animation:shiver .35s ease-in-out infinite}
+.fast{animation-duration:.42s}
+@keyframes float{50%{transform:translateY(-9px)}}
+@keyframes ascend{0%{opacity:1;transform:translateY(0)}70%{opacity:0;transform:translateY(-70px)}71%{opacity:0;transform:translateY(16px)}100%{opacity:1;transform:translateY(0)}}
+@keyframes wingL{50%{transform:rotate(12deg)}}
+@keyframes wingR{50%{transform:rotate(-12deg)}}
+@keyframes wave{50%{transform:rotate(18deg)}}
+@keyframes waveL{50%{transform:rotate(-18deg)}}
+@keyframes flame{50%{transform:scale(.9,1.12)}}
+@keyframes saw{50%{transform:translate(-8px,-4px)}}
+@keyframes shiver{25%{transform:translateX(-1.5px)}75%{transform:translateX(1.5px)}}
+.page:not(.on) svg *{animation-play-state:paused}
+@keyframes bob{50%{transform:translateY(-4px)}}
+@keyframes walk{50%{transform:translateY(-3px)}}
+@keyframes blink{0%,91%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes tw{50%{opacity:.35;transform:scale(.75)}}
+@keyframes ear{50%{transform:rotate(-16deg)}}
+@keyframes leg{0%,100%{transform:rotate(14deg)}50%{transform:rotate(-14deg)}}
+@keyframes drift{from{transform:translateX(-160px)}to{transform:translateX(560px)}}
+@keyframes sway{50%{transform:rotate(4deg)}}
+@keyframes breathe{50%{transform:scale(1.035)}}
+@keyframes rise{0%{opacity:0;transform:translateY(0) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translateY(-46px) scale(1.1)}}
+@keyframes flick{50%{opacity:.62}}
+@keyframes unroll{0%{transform:scaleY(.15)}25%,100%{transform:scaleY(1)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes glow{50%{opacity:.6;transform:scale(1.12)}}
+@keyframes zzz{0%{opacity:0;transform:translate(0,0) scale(.6)}25%{opacity:1}100%{opacity:0;transform:translate(16px,-34px) scale(1.2)}}
+@keyframes hop{0%,70%,100%{transform:translateY(0)}80%{transform:translateY(-9px)}}
+@keyframes nod{50%{transform:rotate(-6deg)}}
+@keyframes shoot{0%{opacity:0;transform:translate(0,0)}5%{opacity:1}18%{opacity:0;transform:translate(160px,60px)}100%{opacity:0;transform:translate(160px,60px)}}
+.pop{animation:pop .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{0%{transform:scale(1)}35%{transform:scale(1.16) translateY(-8px)}65%{transform:scale(.96)}100%{transform:scale(1)}}
+.shake{animation:shake .5s ease-in-out}
+@keyframes shake{20%,60%{transform:rotate(-5deg)}40%,80%{transform:rotate(5deg)}}
+.fly{animation:fly 1.1s ease-out forwards}
+@keyframes fly{0%{opacity:0;transform:translateY(0) scale(.4)}20%{opacity:1;transform:translateY(-8px) scale(1.1)}100%{opacity:0;transform:translateY(-58px) scale(.9)}}
+.bubble{animation:bubble 1.4s ease-out forwards}
+@keyframes bubble{0%{opacity:0;transform:scale(.3)}15%{opacity:1;transform:scale(1.08)}25%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
+/* Todo se mueve aunque el teléfono tenga "Reducir movimiento"; el botón Movimiento sí/no es el único que lo apaga */
+/* Botón Movimiento en "no": todo quieto, pero al tocar los dibujos siguen reaccionando */
+body.quiet .art *{animation:none!important}
+body.quiet .art .fly{animation:fly 1.1s ease-out forwards!important}
+body.quiet .art .bubble{animation:bubble 1.4s ease-out forwards!important}
+body.quiet .art .pop{animation:pop .6s cubic-bezier(.3,1.6,.5,1)!important}
+body.quiet .art .shake{animation:shake .5s ease-in-out!important}
+
+/* ----- pantalla del código ----- */
+.gate{position:fixed;inset:0;z-index:50;display:none;overflow-y:auto;padding:calc(28px + env(safe-area-inset-top,0px)) 18px calc(28px + env(safe-area-inset-bottom,0px));background:radial-gradient(ellipse at 50% 0%,#3a3f86 0%,#1d2350 62%);color:#fff6e3;text-align:center}
+body.locked .gate{display:block}
+body.locked .move,body.locked .read,body.locked .back,body.locked .home,body.locked .deck,body.locked .nav{display:none!important}
+.gate .box{max-width:460px;margin:0 auto}
+.gate img{width:120px;height:120px;border-radius:28px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.gate h1{margin:16px 0 6px;font-size:clamp(30px,8vw,44px);line-height:1.08;font-weight:700}
+.gate p{margin:0 0 14px;font-size:20px;color:#ffe2a8;font-weight:500}
+.gate form{background:var(--card);color:var(--ink);border-radius:26px;padding:20px 18px;margin:18px 0;box-shadow:0 6px 0 #c9922a}
+.gate label{display:block;font-size:21px;font-weight:600;margin-bottom:10px}
+.gate input{width:100%;font:inherit;font-size:24px;font-weight:600;text-align:center;letter-spacing:.04em;text-transform:uppercase;padding:12px;border:3px solid var(--gold);border-radius:18px;background:#fff;color:var(--ink)}
+.gate input:focus{outline:4px solid var(--accent);outline-offset:2px}
+.gate button{display:block;width:100%;margin-top:12px;font:inherit;font-size:22px;font-weight:700;color:#fff;background:var(--accent);border:0;border-radius:999px;padding:14px;min-height:56px;cursor:pointer}
+.gate .err{min-height:26px;margin:10px 0 0;font-size:18px;color:#b3261e;font-weight:600}
+.gate .how{background:rgba(255,246,227,.1);border:2px dashed #f6c45399;border-radius:22px;padding:14px 16px;text-align:left;font-size:18px;line-height:1.4}
+.gate .how b{color:#f6c453}
+.gate .how ol{margin:6px 0 0;padding-left:22px}
+.gate .how li{margin:4px 0}
+.gate #install{background:#3f86d6;margin:0 0 6px}
+</style>
+</head>
+<body class="home locked">
+<section class="gate" id="gate" aria-label="Código de regalo">
+ <div class="box">
+  <img src="icons/icon-192.png" alt="">
+  <h1>Historias de Jesús para niños</h1>
+  <p>Un regalo de Navidad para tu familia</p>
+  <div class="how" id="how" hidden></div>
+  <form id="codeForm" autocomplete="off">
+   <label for="code">Escribe tu código de regalo</label>
+   <input id="code" name="code" inputmode="text" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="ESTRELLA-00" required>
+   <button type="submit">Entrar</button>
+   <div class="err" id="err" role="alert"></div>
+  </form>
+ </div>
+</section>
+<button class="move" id="move" aria-pressed="true" aria-label="Movimiento"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.6 6.3 6.8.5-5.2 4.4 1.6 6.6L12 16.3 6.2 19.8l1.6-6.6L2.6 8.8l6.8-.5z"/></svg><span class="on">Movimiento: sí</span><span class="off">Movimiento: no</span></button>
+<button class="back" id="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span>Cuentos</span></button>
+<button class="read" id="read" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg><span>Leer</span></button>
+<section class="home" id="home" aria-label="Cuentos">
+  <h1>Historias de Jesús para niños</h1>
+  <p class="lead">Toca un cuento para empezar</p>
+  <div class="grid" id="grid"></div>
+</section>
+<main class="deck" id="deck"></main>
+<nav class="nav">
+  <button class="arrow" id="prev" aria-label="Página anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div class="dots" id="dots" aria-hidden="true"></div>
+  <button class="arrow" id="next" aria-label="Página siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+</nav>
+<script>
+{
+/* ---------- piezas de dibujo ---------- */
+const SKIN='#f2c59e';
+const W=(x,y,s,inner)=>`<g transform="translate(${x} ${y}) scale(${s})">${inner}</g>`;
+const T=(fx,inner,cls='')=>`<g class="t ${cls}" data-fx="${fx}">${inner}</g>`;
+const D=(d,inner,cls='bob')=>`<g class="${cls}" style="animation-delay:-${d}s">${inner}</g>`;
+const starPath=(r,ri=r*.45)=>{let d='';for(let i=0;i<10;i++){const a=Math.PI/5*i-Math.PI/2,rr=i%2?ri:r;d+=(i?'L':'M')+(Math.cos(a)*rr).toFixed(1)+' '+(Math.sin(a)*rr).toFixed(1)}return d+'Z'};
+const heartPath='M0 4 C-7 -2 -9 -8 -4.5 -9.5 C-2 -10.3 0 -8.5 0 -6.5 C0 -8.5 2 -10.3 4.5 -9.5 C9 -8 7 -2 0 4Z';
+
+function face(y=-78,r=16,o={}){
+  const sk=o.skin||SKIN;
+  const eyes=o.sleep
+    ?`<path d="M-8 ${y} q2.5 2.5 5 0 M3 ${y} q2.5 2.5 5 0" stroke="#3a2618" stroke-width="1.8" fill="none" stroke-linecap="round"/>`
+    :o.happy?`<path d="M-8 ${y} q2.5 -3 5 0 M3 ${y} q2.5 -3 5 0" stroke="#3a2618" stroke-width="1.9" fill="none" stroke-linecap="round"/>`
+    :`<g class="blink"><circle cx="-5.5" cy="${y-1}" r="2.1" fill="#3a2618"/><circle cx="5.5" cy="${y-1}" r="2.1" fill="#3a2618"/></g>`;
+  const mouth=o.wow?`<ellipse cy="${y+7}" rx="2.6" ry="3.2" fill="#7a3b2a"/>`
+    :o.frown?`<path d="M-4.5 ${y+9.5} Q0 ${y+5.5} 4.5 ${y+9.5}" stroke="#7a3b2a" stroke-width="1.9" fill="none" stroke-linecap="round"/>`
+    :o.sing?`<path d="M-4 ${y+5} Q0 ${y+13} 4 ${y+5}Z" fill="#7a3b2a"/>`
+    :`<path d="M-4.5 ${y+6} Q0 ${y+10.5} 4.5 ${y+6}" stroke="#7a3b2a" stroke-width="1.9" fill="none" stroke-linecap="round"/>`;
+  const brow=o.frown?`<path d="M-9 ${y-6} l6 2 M9 ${y-6} l-6 2" stroke="#3a2618" stroke-width="1.8" stroke-linecap="round"/>`:'';
+  return `<circle cy="${y}" r="${r}" fill="${sk}"/>${eyes}${brow}<circle cx="-9.5" cy="${y+5}" r="3.2" fill="#f0907f" opacity=".55"/><circle cx="9.5" cy="${y+5}" r="3.2" fill="#f0907f" opacity=".55"/>${mouth}`;
+}
+/* manos: pray, chest, belly, up, wave, open */
+function manos(h,robe,sk=SKIN){
+  if(h==='belly')return `<circle cx="-7" cy="-36" r="5" fill="${sk}"/><circle cx="7" cy="-34" r="5" fill="${sk}"/>`;
+  if(h==='pray')return `<path d="M-5 -50 L0 -62 L5 -50Z" fill="${sk}"/>`;
+  if(h==='chest')return `<circle cx="-6" cy="-50" r="5.2" fill="${sk}"/><circle cx="6" cy="-50" r="5.2" fill="${sk}"/>`;
+  if(h==='up')return `<g class="waveL"><path d="M-12 -54 L-28 -84" stroke="${robe}" stroke-width="9" stroke-linecap="round"/><circle cx="-29" cy="-88" r="5.5" fill="${sk}"/></g><g class="wave" style="animation-delay:-.7s"><path d="M12 -54 L28 -84" stroke="${robe}" stroke-width="9" stroke-linecap="round"/><circle cx="29" cy="-88" r="5.5" fill="${sk}"/></g>`;
+  if(h==='wave')return `<g class="wave"><path d="M13 -55 L30 -82" stroke="${robe}" stroke-width="9" stroke-linecap="round"/><circle cx="31" cy="-86" r="5.5" fill="${sk}"/></g>`;
+  if(h==='open')return `<path d="M-13 -54 L-34 -66 M13 -54 L34 -66" stroke="${robe}" stroke-width="9" stroke-linecap="round"/><circle cx="-36" cy="-67" r="5.5" fill="${sk}"/><circle cx="36" cy="-67" r="5.5" fill="${sk}"/>`;
+  if(h==='cover')return `<path d="M-15 -54 L-9 -74 M15 -54 L9 -74" stroke="${robe}" stroke-width="9" stroke-linecap="round"/><circle cx="-7" cy="-80" r="6.5" fill="${sk}" stroke="#c98a60" stroke-width="1.6"/><circle cx="7" cy="-80" r="6.5" fill="${sk}" stroke="#c98a60" stroke-width="1.6"/>`;
+  if(h==='scroll')return `<g class="unroll"><rect x="-17" y="-58" width="34" height="26" rx="2" fill="#fff3cf" stroke="#d9b56c" stroke-width="1.5"/><path d="M-10 -50h20M-10 -44h20M-10 -38h13" stroke="#b8925a" stroke-width="2" stroke-linecap="round"/></g><rect x="-20" y="-61" width="40" height="6" rx="3" fill="#a5733d"/><circle cx="-19" cy="-55" r="5" fill="${sk}"/><circle cx="19" cy="-55" r="5" fill="${sk}"/>`;
+  return '';
+}
+function maria(o={}){
+  const robe=o.robe||'#f5e7d3',veil=o.veil||'#3f86d6';
+  const belly=o.belly?`<ellipse cx="0" cy="-30" rx="17" ry="14" fill="${robe}"/>`:'';
+  const grey=o.grey?`<path d="M-17 -84 Q0 -96 17 -84 L17 -79 Q0 -90 -17 -79Z" fill="#dcd8d0"/>`:'';
+  const cane=o.cane?`<path d="M-30 0 V-52 q0 -8 7 -8" stroke="#7a5230" stroke-width="4.5" fill="none" stroke-linecap="round"/><circle cx="-26" cy="-50" r="5" fill="${SKIN}"/>`:'';
+  return `${cane}<path d="M-22 0 L-15 -58 Q0 -66 15 -58 L22 0Z" fill="${robe}"/>${belly}
+  <path d="M-24 -56 Q-29 -99 0 -101 Q29 -99 24 -56 L19 -40 L-19 -40Z" fill="${veil}"/>
+  ${face(-78,16,o)}${grey}
+  <path d="M-17.5 -83 Q0 -105 17.5 -83 Q0 -95 -17.5 -83Z" fill="${veil}"/>${manos(o.hands,robe)}`;
+}
+function jose(o={}){
+  const staff=o.staff?`<rect x="25" y="-112" width="5" height="112" rx="2.5" fill="#7a5230"/><circle cx="27" cy="-52" r="5.5" fill="${o.skin||SKIN}"/>`
+    :o.crook?`<path d="M28 0 V-104 q0 -14 -11 -12" stroke="#7a5230" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="28" cy="-52" r="5.5" fill="${o.skin||SKIN}"/>`:'';
+  const beard=o.beard===false?'':`<path d="M-15.5 -77 Q-15 -54 0 -52 Q15 -54 15.5 -77 Q10 -66 0 -66.5 Q-10 -66 -15.5 -77Z" fill="${o.beard||'#6b4428'}"/>`;
+  const robe=o.robe||'#9b6a43';
+  return `${staff}<path d="M-24 0 L-18 -60 Q0 -68 18 -60 L24 0Z" fill="${robe}"/>
+  <rect x="-21" y="-33" width="42" height="5" fill="${o.belt||'#5c3b22'}"/>
+  <path d="M-21 -64 Q-25 -103 0 -103 Q25 -103 21 -64Z" fill="${o.cloth||'#e2c08f'}"/>
+  ${face(-78,16,o)}${beard}
+  <path d="M-18 -86 Q0 -101 18 -86 L18 -82 Q0 -95 -18 -82Z" fill="${o.band||'#c9a46c'}"/>${manos(o.hands,robe,o.skin)}`;
+}
+function persona(robe,hair,o={}){
+  return `<path d="M-20 0 L-15 -56 Q0 -63 15 -56 L20 0Z" fill="${robe}"/>${o.sash?`<rect x="-17" y="-30" width="34" height="5" fill="${o.sash}"/>`:''}
+  ${face(-74,15,o)}<path d="M-15 -78 Q-15 -94 0 -94 Q15 -94 15 -78 Q8 -87 0 -86 Q-8 -87 -15 -78Z" fill="${hair}"/>${manos(o.hands,robe,o.skin)}`;
+}
+const jesusNino=(o={})=>persona('#f6efe0','#5a3418',{sash:'#3f86d6',...o});
+function angel(o={}){
+  const robe='#fffdf6';
+  return `<g class="wingL"><path d="M-12 -58 Q-60 -96 -56 -42 Q-48 -24 -14 -34Z" fill="#fff" stroke="#eadff7" stroke-width="2"/><path d="M-20 -50 Q-40 -60 -46 -44" stroke="#eadff7" stroke-width="2" fill="none"/></g>
+  <g class="wingR"><path d="M12 -58 Q60 -96 56 -42 Q48 -24 14 -34Z" fill="#fff" stroke="#eadff7" stroke-width="2"/><path d="M20 -50 Q40 -60 46 -44" stroke="#eadff7" stroke-width="2" fill="none"/></g>
+  <path d="M-22 0 L-15 -60 Q0 -67 15 -60 L22 0Z" fill="${robe}"/><path d="M-22 0 Q0 -8 22 0 L22 2 L-22 2Z" fill="#f2e7c9"/><rect x="-17" y="-36" width="34" height="5" rx="2" fill="#f6c453"/>
+  ${face(-78,16,o)}<path d="M-17 -80 Q-18 -99 0 -99 Q18 -99 17 -80 Q12 -92 0 -91 Q-12 -92 -17 -80Z" fill="#f2c45a"/>
+  <g class="tw" style="animation-duration:3s"><ellipse cy="-106" rx="14" ry="4" fill="none" stroke="#ffd95a" stroke-width="3.5"/></g>${manos(o.hands||'pray',robe)}`;
+}
+function sabio(robe,hat,skin,o={}){
+  const crown=o.crown?`<path d="M-15 -90 L-15 -104 L-8 -96 L0 -108 L8 -96 L15 -104 L15 -90Z" fill="#f6c453"/>`
+    :`<path d="M-19 -84 Q-22 -106 0 -108 Q22 -106 19 -84 Q0 -94 -19 -84Z" fill="${hat}"/><circle cy="-98" r="3.6" fill="#e0684a"/><path d="M-6 -106 Q0 -116 6 -106" stroke="${hat}" stroke-width="4" fill="none"/>`;
+  const beard=o.beard?`<path d="M-14 -74 Q-13 -54 0 -50 Q13 -54 14 -74 Q9 -64 0 -64 Q-9 -64 -14 -74Z" fill="${o.beard}"/>`:'';
+  return `<path d="M-25 0 L-18 -60 Q0 -68 18 -60 L25 0Z" fill="${robe}"/><path d="M-5 -62 L5 -62 L7 0 L-7 0Z" fill="#f6c453"/>
+  <path d="M-25 0 Q0 -8 25 0 L25 3 L-25 3Z" fill="${hat}"/>
+  ${face(-78,16,{...o,skin})}${beard}${crown}${manos(o.hands,robe,skin)}`;
+}
+const SAB=[['#7b4aa8','#f6c453','#f2c59e',{crown:true,beard:'#ece3d6'}],['#2f8a7a','#e0684a','#c68a5a',{beard:'#3a2618'}],['#c8573a','#3f86d6','#8a5a3c',{}]];
+const sabioN=(i,o={})=>{const s=SAB[i];return sabio(s[0],s[1],s[2],{...s[3],...o})};
+function rey(o={}){
+  const cape=o.cape||'#c8323c',dk=o.dark||'#9e1f2b';
+  return `<path d="M-30 0 L-22 -62 Q0 -70 22 -62 L30 0Z" fill="${cape}"/><path d="M-10 -62 L10 -62 L14 0 L-14 0Z" fill="#f3e6c8"/>
+  <path d="M-30 0 L-22 -62 L-12 -64 L-18 0Z M30 0 L22 -62 L12 -64 L18 0Z" fill="${dk}"/><rect x="-24" y="-66" width="48" height="8" rx="4" fill="#fff8ec"/>
+  ${face(-80,16,o)}<path d="M-14 -73 Q-14 -58 0 -57 Q14 -58 14 -73 Q8 -66 0 -67 Q-8 -66 -14 -73Z" fill="${o.beard||'#ece3d6'}"/>
+  <g class="tw" style="animation-duration:3.4s"><path d="M-15 -92 L-15 -106 L-8 -98 L0 -110 L8 -98 L15 -106 L15 -92Z" fill="#f6c453"/><circle cx="0" cy="-101" r="2.4" fill="#e0684a"/></g>
+  <circle cx="-22" cy="-46" r="5.5" fill="${SKIN}"/><rect x="20" y="-86" width="4" height="50" rx="2" fill="#d9a53a"/><circle cx="22" cy="-88" r="5" fill="#f6c453"/><circle cx="22" cy="-46" r="5.5" fill="${SKIN}"/>`;
+}
+const herodes=(o={})=>rey({cape:'#5b3a8a',dark:'#3f2766',beard:'#3a2618',frown:true,...o});
+function guardia(){
+  return `<rect x="23" y="-124" width="4" height="124" rx="2" fill="#7a5230"/><path d="M25 -138 L19 -122 L31 -122Z" fill="#c9ccd6"/>
+  ${persona('#8a5232','#2f1f14')}<path d="M-17 -78 Q-17 -100 0 -100 Q17 -100 17 -78Z" fill="#c9a23a"/><rect x="-2" y="-108" width="4" height="10" fill="#c8323c"/>
+  <rect x="-22" y="-52" width="44" height="22" rx="6" fill="#b08a3a" opacity=".85"/><circle cx="25" cy="-50" r="5" fill="${SKIN}"/>`;
+}
+const maestro=(o={})=>jose({robe:'#6c6fa8',cloth:'#f3efe6',band:'#c9c3b4',beard:'#d8d4cc',hands:'scroll',...o});
+function mensajero(){
+  return `<path d="M-22 0 L-16 -60 Q0 -67 16 -60 L22 0Z" fill="#3f9a6b"/><rect x="-20" y="-36" width="40" height="5" fill="#d9a53a"/>
+  ${face(-78,16)}
+  <path d="M-17 -84 Q-12 -104 6 -102 L22 -96 L16 -86Z" fill="#d84a3c"/><circle cx="23" cy="-95" r="4" fill="#f6c453"/>
+  ${manos('scroll','#3f9a6b')}`;
+}
+function burro(o={}){
+  return `<path d="M-34 -42 q-10 4 -8 16" stroke="#7c7c88" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  <rect class="legA" x="-27" y="-30" width="7" height="30" rx="3" fill="#80808c"/><rect class="legB" x="-14" y="-30" width="7" height="30" rx="3" fill="#8c8c98"/>
+  <rect class="legB" x="10" y="-30" width="7" height="30" rx="3" fill="#80808c"/><rect class="legA" x="22" y="-30" width="7" height="30" rx="3" fill="#8c8c98"/>
+  <ellipse cy="-40" rx="36" ry="19" fill="#a4a4b0"/><ellipse cy="-33" rx="26" ry="9" fill="#bdbdc8"/>
+  <path d="M22 -48 L34 -68 L46 -62 L32 -38Z" fill="#a4a4b0"/>
+  <ellipse class="ear" cx="33" cy="-84" rx="4.5" ry="12" fill="#8f8f9b"/><ellipse class="ear2" cx="43" cy="-82" rx="4.5" ry="12" fill="#9a9aa6"/>
+  <ellipse cx="43" cy="-66" rx="13" ry="11" fill="#a4a4b0"/><ellipse cx="52" cy="-60" rx="9" ry="7" fill="#d9d4dc"/>
+  <circle cx="54" cy="-61" r="1.6" fill="#3a2618"/><circle cx="41" cy="-70" r="2.3" fill="#2b2b33"/>
+  <path d="M34 -74 q4 6 0 12" stroke="#6c6c78" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+}
+const quieto=s=>s.replace(/class="leg[AB]" /g,'');
+function oveja(dark,o={}){
+  const w=dark?'#f3eee4':'#ffffff';
+  const eyes=o.sleep?`<path d="M19 -29 q2 2 4 0 M25 -29 q2 2 4 0" stroke="#fff" stroke-width="1.5" fill="none" stroke-linecap="round"/>`:`<circle cx="21" cy="-29" r="1.7" fill="#fff"/><circle cx="27" cy="-29" r="1.7" fill="#fff"/>`;
+  return `<rect class="legA" x="-14" y="-12" width="5" height="12" rx="2" fill="#4a3d4c"/><rect class="legB" x="-4" y="-12" width="5" height="12" rx="2" fill="#4a3d4c"/>
+  <rect class="legB" x="6" y="-12" width="5" height="12" rx="2" fill="#4a3d4c"/><rect class="legA" x="14" y="-12" width="5" height="12" rx="2" fill="#4a3d4c"/>
+  ${[[-14,-24,11],[-3,-30,12],[9,-28,11],[-8,-17,10],[6,-17,11],[16,-20,9]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${w}"/>`).join('')}
+  <ellipse cx="24" cy="-28" rx="8" ry="10" fill="#4a3d4c"/><ellipse cx="17" cy="-33" rx="5" ry="2.6" fill="#4a3d4c"/><ellipse cx="31" cy="-33" rx="5" ry="2.6" fill="#4a3d4c"/>
+  ${eyes}<circle cx="20" cy="-40" r="6" fill="${w}"/><circle cx="27" cy="-40" r="5" fill="${w}"/>`;
+}
+const ovejaDuerme=dark=>`<g class="breathe">${quieto(oveja(dark,{sleep:true}))}</g>`;
+function vaca(){
+  return `<rect class="legA" x="-30" y="-28" width="8" height="28" rx="3" fill="#e9e2d6"/><rect class="legB" x="-16" y="-28" width="8" height="28" rx="3" fill="#ddd5c8"/>
+  <rect class="legB" x="12" y="-28" width="8" height="28" rx="3" fill="#e9e2d6"/><rect class="legA" x="25" y="-28" width="8" height="28" rx="3" fill="#ddd5c8"/>
+  <rect x="-38" y="-62" width="76" height="40" rx="18" fill="#fbf7ef"/>
+  <path d="M-24 -62 q10 8 2 18 q-12 2 -14 -10Z M10 -58 q12 -2 14 10 q-8 10 -16 2Z" fill="#9b5e3a"/>
+  <path d="M-38 -50 q-10 6 -6 20" stroke="#e9e2d6" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <g class="nod"><path d="M34 -80 q-4 -10 4 -12 M56 -80 q4 -10 -4 -12" stroke="#e9cf8f" stroke-width="4" fill="none" stroke-linecap="round"/>
+   <ellipse cx="30" cy="-72" rx="7" ry="4" fill="#9b5e3a"/><ellipse cx="60" cy="-72" rx="7" ry="4" fill="#9b5e3a"/>
+   <rect x="32" y="-84" width="26" height="30" rx="12" fill="#fbf7ef"/><ellipse cx="45" cy="-56" rx="14" ry="9" fill="#f3b6a6"/>
+   <circle cx="40" cy="-56" r="1.8" fill="#7a3b2a"/><circle cx="50" cy="-56" r="1.8" fill="#7a3b2a"/><circle cx="39" cy="-72" r="2.4" fill="#2b2b33"/><circle cx="51" cy="-72" r="2.4" fill="#2b2b33"/></g>`;
+}
+function camello(o={}){
+  const blanket=o.blanket||'#c8323c';
+  return `<path d="M-38 -48 q-8 6 -6 18" stroke="#b88a52" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  <rect class="legA" x="-30" y="-36" width="7" height="36" rx="3" fill="#c49456"/><rect class="legB" x="-17" y="-36" width="7" height="36" rx="3" fill="#cf9f60"/>
+  <rect class="legB" x="12" y="-36" width="7" height="36" rx="3" fill="#c49456"/><rect class="legA" x="25" y="-36" width="7" height="36" rx="3" fill="#cf9f60"/>
+  <ellipse cy="-46" rx="38" ry="17" fill="#dcab6a"/><path d="M-24 -54 Q-6 -92 14 -54Z" fill="#dcab6a"/>
+  <path d="M-20 -60 L14 -60 L18 -42 L-24 -42Z" fill="${blanket}"/><path d="M-24 -42 L18 -42" stroke="#f6c453" stroke-width="3" stroke-dasharray="3 3"/>
+  <path d="M28 -54 Q44 -62 42 -88 L54 -90 Q56 -60 36 -38Z" fill="#dcab6a"/>
+  <g class="nod"><ellipse cx="52" cy="-92" rx="14" ry="8.5" fill="#dcab6a"/><ellipse cx="62" cy="-89" rx="6" ry="5" fill="#e8c28a"/>
+   <circle cx="48" cy="-95" r="2.2" fill="#2b2b33"/><ellipse cx="43" cy="-100" rx="3" ry="5" fill="#c49456"/><path d="M60 -86 q3 2 6 0" stroke="#7a5230" stroke-width="1.6" fill="none"/></g>`;
+}
+function paloma(){
+  return `<g class="wingR"><path d="M-2 -6 Q8 -30 24 -26 Q14 -14 6 -4Z" fill="#fff" stroke="#e6e6f2" stroke-width="1.5"/></g>
+  <ellipse cx="0" cy="0" rx="18" ry="9" fill="#fff"/><path d="M-16 0 L-30 -6 L-28 6Z" fill="#f2f2f8"/>
+  <circle cx="14" cy="-6" r="7" fill="#fff"/><path d="M20 -7 L26 -5 L20 -3Z" fill="#f6b04a"/><circle cx="15" cy="-7" r="1.5" fill="#3a2618"/>
+  <g class="wingL"><path d="M2 -4 Q-10 -28 -24 -22 Q-12 -10 -4 -2Z" fill="#fbfbff" stroke="#e6e6f2" stroke-width="1.5"/></g>`;
+}
+function pesebre(o={}){
+  const baby=o.baby===false?'':`<g class="breathe"><ellipse cx="2" cy="-36" rx="22" ry="10.5" fill="#fffaf0"/><path d="M-8 -42 q8 4 22 -2" stroke="#efe2c8" stroke-width="2" fill="none"/>
+   <circle cx="-14" cy="-40" r="9" fill="${SKIN}"/><path d="M-19 -42 q2 2 4 0 M-12 -42 q2 2 4 0" stroke="#3a2618" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+   <circle cx="-14" cy="-36" r="1.4" fill="#d97a6a"/><path d="M-22 -45 q8 -9 16 -2" stroke="#fffaf0" stroke-width="5" fill="none" stroke-linecap="round"/></g>`;
+  return `<path d="M-30 0 L-14 -22 M30 0 L14 -22 M-14 0 L-28 -22 M14 0 L28 -22" stroke="#7a5230" stroke-width="5" stroke-linecap="round"/>
+  <path d="M-36 -34 L36 -34 L28 -16 L-28 -16Z" fill="#a8743f"/><path d="M-36 -34 L36 -34 L34 -29 L-34 -29Z" fill="#c08a4f"/>
+  <path d="M-30 -34 l-5 -7 M-20 -34 l3 -8 M-8 -34 l-2 -9 M6 -34 l4 -8 M18 -34 l-3 -8 M29 -34 l5 -7" stroke="#f0c75a" stroke-width="3" stroke-linecap="round"/>${baby}`;
+}
+function estrella(r,cls='tw'){
+  return `<g class="${cls}"><circle r="${r*1.9}" fill="#fff3b0" opacity=".25"/><path d="${starPath(r)}" fill="#ffe27a"/><path d="${starPath(r*.5)}" fill="#fffbe0"/></g>`;
+}
+function nube(c='#fff'){return `<g fill="${c}" opacity=".9"><ellipse rx="30" ry="11"/><circle cx="-12" cy="-8" r="12"/><circle cx="8" cy="-11" r="15"/></g>`}
+function palmera(){
+  return `<path d="M0 0 Q-6 -40 4 -78" stroke="#8a6a3c" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <g class="sway">${[-60,-20,20,60,100,140].map(a=>`<ellipse cx="4" cy="-78" rx="26" ry="7" fill="#4f9a4a" transform="rotate(${a+160} 4 -78) translate(22 0)"/>`).join('')}</g>`;
+}
+const arbol=(c='#5fa057')=>`<rect x="-3" y="-14" width="6" height="14" fill="#7a5230"/><g class="sway"><ellipse cx="0" cy="-28" rx="15" ry="18" fill="${c}"/></g>`;
+function casa(w,h,c,roof,lit){
+  const win=lit?'#ffd56b':'#6b4a2f';
+  return `<rect x="${-w/2}" y="${-h}" width="${w}" height="${h}" fill="${c}"/><rect x="${-w/2-4}" y="${-h-6}" width="${w+8}" height="8" rx="3" fill="${roof}"/>
+   <rect class="${lit?'flick':''}" x="${-w/4-5}" y="${-h+14}" width="10" height="12" rx="5" fill="${win}"/><rect x="${w/4-5}" y="${-h+14}" width="10" height="12" rx="5" fill="${win}"/>`;
+}
+const pueblo=(arr,c,roof,lit)=>arr.map(([x,y,w,h])=>W(x,y,1,casa(w,h,c,roof,lit))).join('');
+let GID=0;
+const cielo=(id,top,bottom,ground,gy=230)=>{const u='gr'+(++GID);return `<defs><linearGradient id="${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient></defs>
+ <rect x="-600" y="-900" width="1600" height="900" fill="${top}"/><rect x="-600" y="0" width="1600" height="${gy}" fill="url(#${u})"/><rect x="-600" y="${gy}" width="1600" height="900" fill="${ground}"/>`};
+const estrellitas=(n,seed=3)=>{let s=seed,o='';const r=()=>(s=(s*9301+49297)%233280)/233280;for(let i=0;i<n;i++)o+=`<circle class="tw" style="animation-delay:-${(r()*2.4).toFixed(2)}s" cx="${(r()*700-150).toFixed(0)}" cy="${(r()*260-120).toFixed(0)}" r="${(1+r()*1.8).toFixed(1)}" fill="#fff8d6"/>`;return o};
+const loma=(y,c,a=20)=>`<path d="M-600 ${y} Q60 ${y-a} 200 ${y-a/3} Q330 ${y+a/3} 1000 ${y-a*1.2} L1000 900 L-600 900Z" fill="${c}"/>`;
+const luna=(x,y,bg)=>`<g class="t" data-fx="stars"><circle cx="${x}" cy="${y}" r="22" fill="#fff6d0"/><circle cx="${x+10}" cy="${y-6}" r="20" fill="${bg}"/></g>`;
+const rayos=(x,y,c='#ffe9a3',op=.16)=>W(x,y,1,`<g class="rays">${Array.from({length:12},(_,i)=>`<path d="M0 0 L-12 -190 L12 -190Z" fill="${c}" opacity="${op}" transform="rotate(${i*30})"/>`).join('')}</g>`);
+const luz=(x,y,r=60,c='#fff1b8',op=.45)=>W(x,y,1,`<g class="glow"><circle r="${r}" fill="${c}" opacity="${op}"/><circle r="${r*.6}" fill="#fffbe6" opacity="${op}"/></g>`);
+const notaP=c=>`<ellipse cx="0" cy="0" rx="5.5" ry="4.2" fill="${c}" transform="rotate(-20)"/><rect x="3.6" y="-18" width="2.6" height="17" fill="${c}"/><path d="M6 -18 q8 3 6 10" stroke="${c}" stroke-width="2.6" fill="none"/>`;
+const notas=(x,y,c='#fff1b8')=>['zzz','zzz2','zzz3'].map((k,i)=>W(x+i*7,y-i*4,1,`<g class="${k}">${notaP(c)}</g>`)).join('');
+const marca=(x,y,ch,c='#fff')=>['zzz','zzz2'].map((k,i)=>W(x+i*9,y-i*6,1,`<g class="${k}"><text font-family="Fredoka" font-weight="700" font-size="${22-i*5}" fill="${c}" stroke="#3a2618" stroke-width="1.2" paint-order="stroke">${ch}</text></g>`)).join('');
+const corazones=(x,y)=>W(x,y,1,`<g class="heart"><path d="${heartPath}" fill="#e85a6a" transform="scale(1.4)"/></g>`)+W(x+8,y+4,1,`<g class="heart2"><path d="${heartPath}" fill="#f08a9a"/></g>`);
+function pozo(){
+  return `<rect x="-26" y="-56" width="5" height="44" fill="#7a5230"/><rect x="21" y="-56" width="5" height="44" fill="#7a5230"/><path d="M-34 -54 L0 -72 L34 -54Z" fill="#b8693f"/>
+  <rect x="-24" y="-50" width="48" height="4" fill="#5c3b22"/><g class="bob"><path d="M0 -48 V-36" stroke="#5c3b22" stroke-width="1.5"/><path d="M-6 -36 L6 -36 L5 -26 L-5 -26Z" fill="#8a5a34"/></g>
+  <path d="M-32 0 L-32 -20 Q0 -28 32 -20 L32 0Z" fill="#c9bfae"/><ellipse cx="0" cy="-20" rx="32" ry="7" fill="#e3dacb"/><ellipse cx="0" cy="-20" rx="24" ry="4.5" fill="#4a6c8a"/>
+  <path d="M-32 -10 h64 M-16 -20 v10 M14 -20 v10 M-2 -10 v10 M24 -10 v10 M-24 -10 v10" stroke="#a89a85" stroke-width="1.5"/>`;
+}
+const cantaro=(c='#c8693f')=>`<path d="M-11 0 Q-17 -16 -7 -26 L-5 -33 L5 -33 L7 -26 Q17 -16 11 0Z" fill="${c}"/><rect x="-7" y="-37" width="14" height="5" rx="2.5" fill="#a4512d"/><path d="M-8 -16 h16" stroke="#f3c48a" stroke-width="2"/>`;
+function fogata(){
+  return `<path d="M-22 -2 L20 -10 M-20 -10 L22 -2" stroke="#7a4a2a" stroke-width="6" stroke-linecap="round"/>
+  <g class="flame"><path d="M0 -44 Q-18 -22 -12 -8 Q0 -2 12 -8 Q18 -22 0 -44Z" fill="#ff8a3c"/><path d="M0 -30 Q-9 -18 -6 -9 Q0 -6 6 -9 Q9 -18 0 -30Z" fill="#ffd56b"/></g>
+  ${W(0,-20,1,`<g class="glow"><circle r="34" fill="#ffb347" opacity=".22"/></g>`)}`;
+}
+function banco(){
+  return `<rect x="-44" y="-30" width="88" height="10" rx="3" fill="#b07a45"/><rect x="-38" y="-20" width="7" height="20" fill="#8a5a34"/><rect x="31" y="-20" width="7" height="20" fill="#8a5a34"/>
+  <rect x="-30" y="-40" width="54" height="10" rx="2" fill="#e3b77a"/><g class="saw"><path d="M6 -56 L40 -40 L36 -34 L2 -50Z" fill="#c9ccd6"/><rect x="-6" y="-62" width="14" height="10" rx="4" fill="#8a5a34" transform="rotate(25 1 -57)"/></g>
+  ${[[-38,2],[-22,4],[44,3]].map(([x,y])=>`<path d="M${x} ${y} q4 -6 8 0" stroke="#e3b77a" stroke-width="2.5" fill="none"/>`).join('')}`;
+}
+function taller(){
+  return `<rect x="-70" y="-110" width="140" height="110" fill="#e9d3a8"/><path d="M-80 -108 L0 -140 L80 -108Z" fill="#b8693f"/>
+  <rect x="-58" y="-90" width="10" height="70" rx="3" fill="#a8743f"/><rect x="-44" y="-96" width="10" height="76" rx="3" fill="#c08a4f"/>
+  <path d="M30 -92 h28 M36 -92 v14 M50 -92 v14" stroke="#7a5230" stroke-width="3"/><circle cx="44" cy="-70" r="6" fill="none" stroke="#7a5230" stroke-width="3"/>`;
+}
+function templo(){
+  return `<rect x="-150" y="-12" width="300" height="12" fill="#e6ddcc"/><rect x="-136" y="-24" width="272" height="12" fill="#efe7d8"/><rect x="-122" y="-36" width="244" height="12" fill="#f6f0e4"/>
+  <rect x="-110" y="-142" width="220" height="106" fill="#fbf7ee"/>
+  ${[-96,-60,-24,24,60,96].map(x=>`<rect x="${x-8}" y="-140" width="16" height="104" fill="#ffffff"/><rect x="${x-11}" y="-144" width="22" height="6" fill="#e6ddcc"/><rect x="${x-11}" y="-40" width="22" height="5" fill="#e6ddcc"/>`).join('')}
+  <rect x="-16" y="-110" width="32" height="74" rx="14" fill="#c9a46c"/>
+  <rect x="-122" y="-156" width="244" height="14" fill="#f1e8d6"/><path d="M-128 -156 L0 -200 L128 -156Z" fill="#fbf7ee"/><path d="M-110 -160 L0 -192 L110 -160Z" fill="#f6c453" opacity=".55"/>
+  <path d="M-128 -156 L128 -156" stroke="#d9a53a" stroke-width="3"/>`;
+}
+function murallas(c='#d9c39a',d='#bfa77c'){
+  return `<rect x="-150" y="-50" width="300" height="50" fill="${c}"/>${Array.from({length:15},(_,i)=>`<rect x="${-150+i*20}" y="-58" width="12" height="9" fill="${c}"/>`).join('')}
+  ${[-120,0,120].map(x=>`<rect x="${x-22}" y="-80" width="44" height="80" fill="${d}"/>${[0,1,2].map(k=>`<rect x="${x-22+k*16}" y="-88" width="12" height="9" fill="${d}"/>`).join('')}<rect x="${x-6}" y="-66" width="12" height="16" rx="6" fill="#6b4a2f"/>`).join('')}
+  <rect x="-60" y="-36" width="34" height="36" rx="16" fill="#6b4a2f"/>`;
+}
+function trono(){
+  return `<rect x="-40" y="-130" width="80" height="130" rx="12" fill="#c9a23a"/><rect x="-32" y="-120" width="64" height="86" rx="10" fill="#8a2a3c"/>
+  <circle cy="-132" r="9" fill="#f6c453"/><rect x="-48" y="-46" width="96" height="14" rx="6" fill="#d9b04a"/><rect x="-44" y="-32" width="10" height="32" fill="#b08a2a"/><rect x="34" y="-32" width="10" height="32" fill="#b08a2a"/>`;
+}
+function cofre(k){
+  if(k==='oro')return `<rect x="-24" y="-30" width="48" height="30" rx="4" fill="#d9a53a"/><path d="M-26 -30 Q0 -52 26 -30Z" fill="#f6c453"/><rect x="-26" y="-32" width="52" height="5" fill="#b07a20"/><rect x="-5" y="-22" width="10" height="10" rx="2" fill="#7a5230"/>
+   <g class="tw"><path d="${starPath(6)}" fill="#fffbe0" transform="translate(14 -40)"/></g>${[-14,-4,8].map(x=>`<circle cx="${x}" cy="-38" r="5" fill="#ffd34d"/>`).join('')}`;
+  if(k==='incienso')return `<path d="M-22 -22 Q0 2 22 -22Z" fill="#a0632e"/><rect x="-24" y="-26" width="48" height="6" rx="3" fill="#c08a4f"/><rect x="-6" y="-6" width="12" height="6" fill="#7a4a2a"/>
+   ${['zzz','zzz2','zzz3'].map((c,i)=>`<g class="${c}"><circle cx="${-4+i*4}" cy="-34" r="${7-i}" fill="#e6e1f2" opacity=".85"/></g>`).join('')}`;
+  return `<path d="M-12 0 Q-20 -16 -8 -26 L-6 -38 L6 -38 L8 -26 Q20 -16 12 0Z" fill="#6aa3c8" opacity=".9"/><path d="M-8 -16 Q0 -10 8 -16 L10 -4 Q0 2 -10 -4Z" fill="#c8573a" opacity=".7"/>
+   <rect x="-7" y="-44" width="14" height="7" rx="3" fill="#b07a45"/><path d="M-5 -24 Q-6 -14 -3 -8" stroke="#fff" stroke-width="2.5" fill="none" opacity=".6"/>`;
+}
+const corona=()=>`<g class="glow"><path d="M-46 0 L-46 -40 L-24 -18 L0 -52 L24 -18 L46 -40 L46 0Z" fill="#ffd95a" opacity=".85"/><path d="M-46 0 L46 0" stroke="#fff3b0" stroke-width="6"/>${[-46,0,46].map(x=>`<circle cx="${x}" cy="${x?-42:-54}" r="6" fill="#fffbe0"/>`).join('')}</g>`;
+const tela=(c1,c2)=>`<path d="M-80 0 Q0 26 80 0" stroke="#7a5230" stroke-width="2" fill="none"/>${[-60,-30,0,30,60].map((x,i)=>W(x,Math.abs(x)<10?13:Math.abs(x)<40?10:5,1,`<g class="sway"><path d="M-9 0 L9 0 L0 18Z" fill="${i%2?c1:c2}"/></g>`)).join('')}`;
+const canasta=c=>`<path d="M-18 -12 L18 -12 L14 0 L-14 0Z" fill="#b07a45"/><path d="M-16 -6 h32" stroke="#8a5a34" stroke-width="2"/>${[-9,0,9].map((x,i)=>`<circle cx="${x}" cy="-16" r="6.5" fill="${c[i%c.length]}"/>`).join('')}`;
+
+function bolsa(){
+  return `<path d="M-14 0 Q-20 -20 -8 -30 L8 -30 Q20 -20 14 0Z" fill="#b98a55"/><path d="M-9 -30 Q0 -36 9 -30" stroke="#7a5230" stroke-width="3" fill="none"/>
+  <ellipse cx="-2" cy="-34" rx="10" ry="5" fill="#e3a659"/><path d="M-8 -35 l3 -2 M-2 -36 l3 -2 M4 -35 l3 -2" stroke="#b9763a" stroke-width="1.5"/>
+  <g transform="translate(26 0)"><path d="M-9 0 Q-13 -14 -6 -20 L-4 -26 L4 -26 L6 -20 Q13 -14 9 0Z" fill="#c8693f"/><rect x="-5" y="-29" width="10" height="4" rx="2" fill="#a4512d"/></g>`;
+}
+function bebeBrazos(){
+  return `<g class="breathe"><ellipse cx="4" cy="0" rx="20" ry="10" fill="#fffaf0"/><circle cx="-12" cy="-3" r="9" fill="${SKIN}"/>
+  <path d="M-17 -5 q2 2 4 0 M-10 -5 q2 2 4 0" stroke="#3a2618" stroke-width="1.5" fill="none" stroke-linecap="round"/><circle cx="-12" cy="1" r="1.4" fill="#d97a6a"/></g>`;
+}
+/* ---------- cuento 1: El ángel visita a María ---------- */
+const nazaret=(bgTop,bgBot,g1,g2)=>`${cielo('',bgTop,bgBot,g2,222)}${loma(214,g1,24)}
+ ${pueblo([[52,214,46,44],[96,206,40,52],[300,208,44,48],[346,214,50,40]],'#f8f4ea','#d8cdb8',false)}${loma(240,g2,14)}`;
+const salaInterior=()=>`${cielo('','#f3dcb0','#f0d2a0','#c9a06a',236)}
+ <rect x="-600" y="-900" width="1600" height="1136" fill="#f1dbb2"/><rect x="-600" y="236" width="1600" height="900" fill="#c9a06a"/>
+ <rect x="-600" y="226" width="1600" height="12" fill="#b88a55"/>
+ <rect x="40" y="90" width="64" height="52" rx="26" fill="#a9d4ef"/><path d="M72 90 v52 M40 116 h64" stroke="#c49a63" stroke-width="5"/>
+ <rect x="-600" y="40" width="1600" height="8" fill="#c49a63" opacity=".5"/>`;
+const S1=[
+// portada
+()=>`${cielo('','#b9a3e3','#fcd9c4','#9fca72',226)}${rayos(200,90,'#fff4c8',.22)}
+ ${W(60,60,.9,`<g class="drift2">${nube()}</g>`)}${loma(218,'#b7d880',22)}
+ ${pueblo([[48,220,44,40],[332,222,46,42],[372,224,36,32]],'#f8f4ea','#d8cdb8',false)}
+ ${luz(200,104,70)}${W(200,150,1.05,T('stars',`<g class="float">${angel({hands:'open'})}</g>`))}
+ ${W(110,280,1.15,T('hearts',`<g class="breathe">${maria({hands:'pray'})}</g>`))}${W(300,286,.9,T('leaf',arbol()))}`,
+// 1 Nazaret
+()=>`${nazaret('#8fd0f0','#e3f3ea','#a8d070','#93c060')}
+ ${W(60,46,.9,`<g class="drift">${nube()}</g>`)}${W(250,70,.7,`<g class="drift2">${nube()}</g>`)}
+ ${W(160,228,.85,T('leaf',palmera()))}${W(30,250,.8,T('leaf',arbol('#6aaa58')))}
+ ${W(232,280,1.25,T('hearts',`<g class="bob">${maria({hands:'wave'})}</g>`))}
+ ${W(340,284,.6,T('bee',`<g class="hop">${oveja()}</g>`))}`,
+// 2 el pozo
+()=>`${cielo('','#9fd6f2','#e9f6ee','#d8c08a',224)}${W(300,52,.9,`<g class="drift">${nube()}</g>`)}
+ <circle cx="70" cy="66" r="26" fill="#fff1b0" class="glow"/>${loma(222,'#a8cf78',18)}
+ ${W(70,224,1,casa(70,64,'#f8f4ea','#d8cdb8',false))}
+ ${W(150,268,1.3,T('splash',pozo()))}
+ ${W(270,276,1.25,T('hearts',`<g class="bob">${maria({hands:'chest',happy:true})}${W(28,-30,.9,cantaro())}</g>`))}
+ ${W(360,250,.8,T('leaf',arbol()))}`,
+// 3 el taller de José
+()=>`${cielo('','#a9d8f0','#f1f4e2','#d2b07a',232)}${W(80,48,.8,`<g class="drift2">${nube()}</g>`)}
+ ${W(130,236,1,taller())}
+ ${W(136,276,1.15,T('saw',`<g class="nod">${jose()}</g>`))}${W(120,282,.9,T('saw',banco()))}
+ ${W(312,236,1,`<rect x="-46" y="-104" width="92" height="104" fill="#f8f4ea"/><rect x="-52" y="-112" width="104" height="10" rx="4" fill="#d8cdb8"/><rect x="-18" y="-66" width="36" height="66" rx="16" fill="#8a5a34"/>`)}
+ ${W(312,280,1.15,T('hearts',`<g class="bob">${maria({hands:'wave'})}</g>`))}`,
+// 4 Dios envió un ángel
+()=>`${cielo('','#7e7fd0','#e8c6e6','#b7a3c9',250)}${rayos(200,10,'#fff4c8',.2)}
+ ${W(60,90,1.1,`<g class="drift">${nube('#fff8ff')}</g>`)}${W(300,120,1.3,`<g class="drift2">${nube('#fff8ff')}</g>`)}
+ ${luz(200,140,90,'#fff6d0',.5)}
+ ${W(200,230,1.35,T('stars',`<g class="float">${angel({hands:'pray'})}</g>`))}
+ ${W(80,250,1.2,nube('#fff8ff'))}${W(320,256,1.4,nube('#fff8ff'))}${W(200,268,1.7,nube('#fff8ff'))}`,
+// 5 Gabriel entra
+()=>`${salaInterior()}
+ ${W(282,238,1,`<rect x="-52" y="-150" width="104" height="150" rx="40" fill="#c49a63"/><rect x="-44" y="-142" width="88" height="142" rx="36" fill="#fff6d0"/>`)}
+ ${luz(282,160,110,'#fff4c0',.5)}
+ ${W(282,272,1.25,T('hola',`<g class="float">${angel({hands:'open'})}</g>`))}
+ ${W(120,276,1.25,T('hearts',`<g class="breathe">${maria({hands:'chest',wow:true})}</g>`))}`,
+// 6 María se sorprendió
+()=>`${salaInterior()}${luz(310,150,90,'#fff4c0',.4)}
+ ${W(170,280,1.45,T('hearts',`<g class="breathe">${maria({hands:'chest',wow:true})}</g>`))}
+ ${marca(196,108,'?','#ffd56b')}${marca(136,124,'?','#a9d4ef')}
+ ${W(330,276,1.1,T('stars',`<g class="float">${angel()}</g>`))}`,
+// 7 No tengas miedo
+()=>`${cielo('','#f7d6e6','#fdeccf','#e8c49a',236)}${luz(200,130,110,'#fff4c0',.45)}
+ ${W(250,276,1.4,T('miedo',`<g class="float">${angel({hands:'open',happy:true})}</g>`))}
+ ${corazones(316,124)}
+ ${W(110,280,1.25,T('hearts',`<g class="breathe">${maria({hands:'chest'})}</g>`))}`,
+// 8 Vas a tener un bebé
+()=>`${cielo('','#7b6cc4','#e3b7d8','#c7a0b8',238)}${estrellitas(18,29)}
+ ${W(200,140,1,T('stars',estrella(22)))}${luz(200,140,60,'#fff3b0',.35)}
+ ${W(104,280,1.3,T('hearts',`<g class="breathe">${maria({hands:'pray',happy:true})}</g>`))}
+ ${W(300,280,1.3,T('stars',`<g class="float">${angel({hands:'open'})}</g>`))}`,
+// 9 rey para siempre
+()=>`${cielo('','#3b3f8c','#9b7cc4','#6a5a96',244)}${estrellitas(40,31)}${rayos(200,100,'#ffe9a3',.18)}
+ ${W(200,124,1.35,T('light',corona()))}
+ ${W(120,284,.95,T('hearts',maria({hands:'pray'})))}${W(280,284,.95,T('stars',`<g class="float">${angel({hands:'pray'})}</g>`))}`,
+// 10 la paloma
+()=>`${cielo('','#b2d6f5','#fbefd8','#e2c79a',236)}${rayos(200,40,'#fffbe0',.25)}
+ ${luz(200,170,100,'#fff8d6',.5)}
+ ${W(200,74,1.4,T('stars',`<g class="float">${paloma()}</g>`))}
+ ${W(200,284,1.5,T('hearts',`<g class="breathe">${maria({hands:'pray',happy:true})}</g>`))}`,
+// 11 Elisabet
+()=>`${cielo('','#a9daf2','#f3f1d8','#b5cf7c',210)}${W(60,50,.8,`<g class="drift">${nube()}</g>`)}
+ ${loma(200,'#9cc56a',28)}<path d="M120 300 Q170 250 230 230 Q270 216 300 198" stroke="#ecd9a8" stroke-width="18" fill="none" stroke-linecap="round"/>
+ ${W(366,200,1,casa(70,58,'#f8f4ea','#c98d5a',false))}
+ ${W(296,256,1.1,T('hearts',`<g class="bob">${maria({veil:'#8a5fb0',robe:'#ead8c8',grey:true,cane:true,happy:true})}</g>`))}
+ ${corazones(292,118)}
+ ${W(100,282,1.2,T('hearts',`<g class="bob">${maria({hands:'wave'})}</g>`))}${W(30,262,.8,T('leaf',arbol()))}`,
+// 12 Aquí estoy
+()=>`${cielo('','#f6b98a','#fde2b8','#d9b07a',234)}${rayos(200,0,'#fff4c8',.2)}
+ ${W(300,170,1,T('stars',`<g class="ascend">${angel({hands:'open'})}</g>`))}
+ ${luz(160,170,80,'#fff6d0',.45)}
+ ${W(160,284,1.5,T('hearts',`<g class="breathe">${maria({hands:'pray',happy:true})}</g>`))}${corazones(206,104)}`
+];
+/* ---------- cuento 2: Jesús nace en Belén ---------- */
+const S2=[
+// portada
+()=>`${cielo('g0','#1d2350','#3a3f86','#2a2350',240)}${estrellitas(46,7)}
+ <g class="shooting"><path d="M-40 10 l26 10" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".9"/></g>
+ ${W(200,74,1.25,T('stars',estrella(30)))}
+ <path d="M-600 250 Q60 210 200 232 Q330 250 1000 214 L1000 900 L-600 900Z" fill="#251f47"/>
+ ${[[70,236,46,52],[118,238,38,40],[172,232,54,66],[236,236,44,48],[290,238,50,58],[340,240,36,38]].map(([x,y,w,h])=>W(x,y,1,casa(w,h,'#3b3266','#2e2756',true))).join('')}
+ ${W(330,262,.62,T('bee',`<g class="hop">${oveja(true)}</g>`))}${W(92,264,.55,T('bee',`<g class="hop2">${oveja(true)}</g>`))}`,
+// 1 el rey
+()=>`${cielo('g1','#7b4a8f','#c27aa0','#8a4a5c',226)}
+ <rect x="-600" y="-900" width="1600" height="1126" fill="#c98aa7" opacity=".25"/>
+ ${[50,350].map(x=>`<rect x="${x-12}" y="40" width="24" height="186" fill="#f0dcc0"/><rect x="${x-18}" y="32" width="36" height="12" rx="3" fill="#e2c9a6"/>`).join('')}
+ <path d="M90 226 L310 226 L300 240 L100 240Z" fill="#b2283a"/>
+ <rect x="150" y="72" width="100" height="150" rx="16" fill="#6b3f8a"/><rect x="160" y="82" width="80" height="110" rx="12" fill="#8a56ad"/>
+ <circle cx="200" cy="68" r="12" fill="#f6c453"/>
+ ${W(200,246,1.3,T('stars',`<g class="breathe">${rey()}</g>`))}
+ ${W(110,252,.9,T('hearts',`<g class="bob">${persona('#3f9a6b','#4a2e1c')}</g>`))}${W(292,252,.9,T('hearts',`<g class="bob" style="animation-delay:-1.2s">${persona('#d9774f','#2f1f14')}</g>`))}`,
+// 2 mensajero
+()=>`${cielo('g2','#8fd0f0','#d7f0f7','#e7c98d',210)}
+ ${W(0,40,1,`<g class="drift">${nube()}</g>`)}${W(0,70,.7,`<g class="drift2">${nube()}</g>`)}
+ ${W(40,212,1,casa(70,70,'#f1dcb0','#c98d5a',false))}${W(360,212,1,casa(76,80,'#ead2a3','#b97a49',false))}
+ <rect x="-600" y="228" width="1600" height="6" fill="#d3ad6c"/>
+ ${W(200,262,1.25,T('stars',`<g class="bob">${mensajero()}</g>`))}
+ ${W(88,272,1,T('hearts',`<g class="bob" style="animation-delay:-1s">${persona('#d9774f','#4a2e1c')}</g>`))}
+ ${W(312,272,1,T('hearts',`<g class="bob" style="animation-delay:-.5s">${persona('#7f6bc4','#2f1f14',{wow:true})}</g>`))}
+ ${W(340,276,.72,T('hearts',`<g class="hop">${persona('#e5b33f','#6b3d1f')}</g>`))}`,
+// 3 casita en Nazaret
+()=>`${cielo('g3','#9fd3ee','#e6f4f2','#cdb27a',222)}
+ ${W(0,46,.9,`<g class="drift">${nube()}</g>`)}
+ <path d="M-600 222 Q100 200 220 214 Q330 226 1000 206 L1000 900 L-600 900Z" fill="#c9b07a"/>
+ <path d="M300 300 Q260 250 300 222 Q330 200 420 196" stroke="#e8d4a2" stroke-width="26" fill="none" stroke-linecap="round"/>
+ <rect x="40" y="120" width="150" height="110" fill="#efdcb6"/><rect x="32" y="108" width="166" height="16" rx="5" fill="#c98d5a"/>
+ <rect x="94" y="168" width="40" height="62" rx="18" fill="#8a5a34"/><rect class="flick" x="150" y="140" width="22" height="22" rx="11" fill="#ffd56b"/>
+ ${W(48,234,.9,`<g class="sway"><ellipse cx="0" cy="-14" rx="14" ry="16" fill="#5fa057"/></g><rect x="-2" y="-4" width="4" height="8" fill="#7a5230"/>`)}
+ ${W(212,272,1.15,T('hearts',`<g class="breathe">${maria({belly:true})}</g>`))}
+ ${W(266,274,1.18,T('hearts',`<g class="nod">${jose()}</g>`))}`,
+// 4 hay que ir a Belén
+()=>`${cielo('g4','#f3a46e','#fbd8a4','#d9b07a',220)}
+ <circle cx="80" cy="80" r="26" fill="#ffe7b8" opacity=".85"/>
+ ${W(0,60,.8,`<g class="drift2">${nube()}</g>`)}
+ <path d="M-600 226 Q100 206 200 222 Q300 236 1000 216 L1000 900 L-600 900Z" fill="#c69a63"/>
+ ${W(150,268,1.35,T('hearts',`<g class="breathe">${maria({hands:'belly',belly:true})}</g>`))}
+ ${W(150,220,1,`<g class="heart"><path d="${heartPath}" fill="#e85a6a" transform="scale(1.4)"/></g>`)}
+ ${W(158,224,1,`<g class="heart2"><path d="${heartPath}" fill="#f08a9a"/></g>`)}
+ ${W(262,270,1.3,T('hearts',`<g class="nod">${jose()}</g>`))}
+ ${W(320,272,1.2,T('stars',`<g class="hop">${bolsa()}</g>`))}`,
+// 5 el camino
+()=>`${cielo('g5','#ffcb84','#ffe8c2','#b5bf62',215)}
+ <circle cx="320" cy="70" r="30" fill="#fff1c4" class="glow"/>
+ ${W(0,50,.9,`<g class="drift">${nube()}</g>`)}
+ <path d="M-600 200 Q40 160 150 196 Q260 230 400 184 Q520 160 1000 190 L1000 900 L-600 900Z" fill="#9fae55"/>
+ <path d="M-600 236 Q80 214 200 232 Q320 248 1000 224 L1000 900 L-600 900Z" fill="#c9c578"/>
+ ${[[60,250],[300,256],[350,244]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="7" ry="4" fill="#a89a7a"/>`).join('')}
+ ${W(40,214,1,T('leaf',palmera()))}${W(370,202,.85,T('leaf',palmera()))}
+ ${W(196,262,1.1,`<g class="walk">${T('ia',burro())}${W(-2,-46,.82,T('hearts',maria()))}</g>`)}
+ ${W(110,266,1.05,T('hearts',`<g class="walk" style="animation-delay:-.2s">${jose({staff:true})}</g>`))}`,
+// 6 de noche, las estrellas
+()=>`${cielo('g6','#141a44','#2b3274','#2a2a4c',236)}${estrellitas(60,17)}
+ <g class="shooting"><path d="M-40 30 l26 10" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".9"/></g>
+ <circle cx="330" cy="56" r="22" fill="#fff6d0"/><circle cx="340" cy="50" r="20" fill="#141a44"/>
+ ${W(70,60,.8,T('stars',estrella(12)))}${W(240,40,.8,T('stars',estrella(10,'tw')))}
+ <path d="M-600 240 Q100 222 200 236 Q300 248 1000 230 L1000 900 L-600 900Z" fill="#2f2b52"/>
+ ${W(80,262,.9,T('ia',`<g class="breathe">${burro().replace(/class="leg[AB]" /g,'')}</g>`))}
+ ${W(196,270,1.1,T('hearts',`<g class="breathe">${maria({hands:'pray'})}</g>`))}
+ ${W(268,272,1.12,T('hearts',`<g class="breathe" style="animation-delay:-1.5s">${jose({staff:true})}</g>`))}`,
+// 7 ¡Llegamos!
+()=>`${cielo('g7','#f08a5d','#ffd29a','#b88a5a',214)}
+ <circle cx="290" cy="150" r="34" fill="#ffe7a8" class="glow"/>
+ <path d="M140 214 Q260 160 420 180 L420 300 L140 300Z" fill="#c59a62"/>
+ ${[[230,196,26,26],[262,192,30,34],[296,190,28,30],[328,194,26,24],[360,190,30,32]].map(([x,y,w,h])=>W(x,y,1,casa(w,h,'#f1d6a8','#c98d5a',true))).join('')}
+ <path d="M-600 236 Q60 220 160 232 Q240 242 1000 226 L1000 900 L-600 900Z" fill="#a8824f"/>
+ ${W(118,272,1,`<g class="walk">${T('ia',burro())}${W(-2,-46,.82,T('hearts',maria()))}</g>`)}
+ ${W(46,276,1,T('llegamos',`<g class="hop">${jose({staff:true})}</g>`))}`,
+// 8 José toca la puerta
+()=>`${cielo('g8','#262c63','#4b4a8c','#3a3156',232)}${estrellitas(30,11)}
+ ${W(46,236,1,casa(60,64,'#4b3f78','#3b3166',true))}
+ <rect x="104" y="112" width="200" height="124" fill="#d9a873"/><rect x="96" y="100" width="216" height="16" rx="6" fill="#9b5e3a"/>
+ <rect x="112" y="86" width="74" height="20" rx="4" fill="#7a4a2a"/><text x="149" y="101" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="13" fill="#ffe2a8">MESÓN</text>
+ ${[[124,128],[164,128],[244,128],[284,128]].map(([x,y],i)=>`<g class="t" data-fx="stars"><rect class="flick" style="animation-delay:-${i*.4}s" x="${x-14}" y="${y}" width="28" height="30" rx="14" fill="#ffd56b"/>
+   <circle cx="${x+(i%2?-4:4)}" cy="${y+14}" r="6" fill="#7a4a2a" opacity=".8"/><rect x="${x+(i%2?-10:-2)}" y="${y+19}" width="12" height="11" rx="5" fill="#7a4a2a" opacity=".8"/>
+   <g class="bob" style="animation-delay:-${i*.6}s"><circle cx="${x+(i%2?8:-8)}" cy="${y+18}" r="4.5" fill="#5a3418" opacity=".8"/></g></g>`).join('')}
+ ${W(204,236,1,T('knock',`<rect x="-22" y="-62" width="44" height="62" rx="20" fill="#6b3f22"/><rect x="-22" y="-62" width="44" height="62" rx="20" fill="none" stroke="#4a2a14" stroke-width="3"/><circle cx="12" cy="-30" r="3.2" fill="#f6c453"/>`))}
+ ${W(252,276,1.05,T('knock',`<g class="nod">${jose({staff:true})}</g>`))}${W(330,278,1.05,T('hearts',`<g class="breathe">${maria({belly:true,hands:'belly'})}</g>`))}`,
+// 9 no hay lugar
+()=>`${cielo('g9','#1f2556','#373a7a','#2e2848',240)}${estrellitas(30,21)}
+ <rect x="60" y="60" width="280" height="180" fill="#c99a67"/><rect x="50" y="48" width="300" height="18" rx="6" fill="#8a5232"/>
+ ${W(150,240,1.6,T('lleno',`<rect x="-26" y="-96" width="52" height="96" rx="24" fill="#6b3f22"/><rect x="-26" y="-96" width="52" height="96" rx="24" fill="none" stroke="#4a2a14" stroke-width="3"/><path d="M-26 -50 H26 M0 -96 V0" stroke="#4a2a14" stroke-width="2" opacity=".5"/><circle cx="14" cy="-46" r="3.5" fill="#f6c453"/>`,'shakeable'))}
+ <rect x="236" y="96" width="70" height="66" rx="8" fill="#3b2a1e"/><rect class="flick" x="242" y="102" width="58" height="54" rx="6" fill="#ffd56b"/>
+ ${W(271,150,1,T('stars',`<rect x="-6" y="-4" width="12" height="4" rx="2" fill="#7a4a2a"/><path d="M-5 -4 Q0 -14 5 -4Z" fill="#c8693f"/><g class="flick"><path d="M0 -24 Q-5 -16 0 -12 Q5 -16 0 -24Z" fill="#ff9a3c"/><circle cx="0" cy="-17" r="12" fill="#fff1b0" opacity=".35"/></g>`))}
+ <rect x="232" y="160" width="78" height="8" rx="3" fill="#8a5232"/>`,
+// 10 el establo
+()=>`${cielo('g10','#1f2556','#373a7a','#3b2f4c',236)}${estrellitas(36,5)}
+ ${W(200,32,1,T('stars',estrella(20)))}
+ <path d="M60 236 L60 118 L200 70 L340 118 L340 236Z" fill="#8a5a34"/><path d="M78 236 L78 128 L200 90 L322 128 L322 236Z" fill="#f3c77a" class="flick"/>
+ <path d="M44 124 L200 62 L356 124 L346 134 L200 76 L54 134Z" fill="#6b4226"/>
+ <path d="M84 236 v-98 M316 236 v-98" stroke="#6b4226" stroke-width="10"/>
+ ${W(200,240,1.05,T('stars',pesebre({baby:false})))}
+ ${W(118,262,.85,T('moo',vaca()))}
+ ${W(290,254,.75,T('ia',burro()))}
+ ${W(140,286,1.05,T('bee',`<g class="hop">${oveja()}</g>`))}${W(250,290,1,T('bee',`<g class="hop2">${oveja()}</g>`))}`,
+// 11 nació Jesús
+()=>`${cielo('g11','#e7a75e','#f6d293','#c8975a',228)}
+ <rect x="-600" y="-900" width="1600" height="1800" fill="#b87a45" opacity=".25"/>
+ ${[40,100,300,360].map(x=>`<rect x="${x}" y="-200" width="10" height="430" fill="#8a5a34" opacity=".5"/>`).join('')}
+ <ellipse cx="200" cy="246" rx="220" ry="26" fill="#e6c06a"/>
+ ${W(176,130,1,`<g class="glow"><circle r="60" fill="#fff1b8" opacity=".45"/></g>`)}
+ ${W(170,270,1.5,T('baby',`${maria()}${W(2,-46,1,bebeBrazos())}<circle cx="-14" cy="-44" r="5.5" fill="${SKIN}"/><circle cx="20" cy="-46" r="5.5" fill="${SKIN}"/>`))}
+ ${W(170,196,1,`<g class="heart"><path d="${heartPath}" fill="#e85a6a" transform="scale(1.4)"/></g>`)}
+ ${W(180,200,1,`<g class="heart2"><path d="${heartPath}" fill="#f08a9a"/></g>`)}
+ ${W(300,270,1.4,T('hearts',`<g class="hop">${jose({staff:true})}</g>`))}
+ ${W(62,282,.7,T('bee',`<g class="hop2">${oveja()}</g>`))}`,
+// 12 el pesebre y la luz
+()=>`${cielo('g12','#22205a','#3a2f6e','#2d244c',236)}${estrellitas(40,9)}
+ ${W(200,196,1,`<g class="rays">${Array.from({length:12},(_,i)=>`<path d="M0 0 L-12 -190 L12 -190Z" fill="#ffe9a3" opacity=".16" transform="rotate(${i*30})"/>`).join('')}</g>`)}
+ ${W(200,206,1,`<g class="glow"><circle r="88" fill="#ffd970" opacity=".35"/><circle r="52" fill="#fff1b8" opacity=".5"/></g>`)}
+ ${W(200,250,1.5,T('light',pesebre()))}
+ ${W(180,172,1,`<g class="zzz"><text font-family="Fredoka" font-weight="700" font-size="16" fill="#fff1b8">z</text></g>`)}
+ ${W(188,166,1,`<g class="zzz2"><text font-family="Fredoka" font-weight="700" font-size="13" fill="#fff1b8">z</text></g>`)}
+ ${W(64,276,1,T('hearts',maria({hands:'pray'})))}${W(336,276,1,T('hearts',jose({staff:true})))}
+ ${W(122,286,.7,T('bee',`<g class="hop">${oveja(true)}</g>`))}${W(262,290,.7,T('moo',`<g class="hop2">${vaca()}</g>`))}`,
+// final
+()=>`${cielo('g13','#1d2350','#3a3f86','#2a2350',240)}${estrellitas(46,13)}
+ ${W(200,90,1,T('stars',estrella(26)))}
+ <path d="M-600 250 Q60 214 200 234 Q330 252 1000 216 L1000 900 L-600 900Z" fill="#251f47"/>
+ ${W(150,264,.9,T('light',pesebre()))}${W(250,266,.8,T('hearts',maria({hands:'pray'})))}`
+];
+
+/* ---------- cuento 3: Los pastores y los ángeles ---------- */
+const campo=(seed=41)=>`${cielo('','#151b48','#2d3377','#2a3a3a',230)}${estrellitas(46,seed)}${loma(226,'#2f4a3e',20)}${loma(248,'#3a5a44',12)}`;
+const pastor1=o=>jose({crook:true,robe:'#8a6a3c',cloth:'#d6b88a',...o});
+const pastor2=o=>jose({robe:'#5f7f9e',cloth:'#e6d6b4',band:'#b0442f',beard:false,...o});
+const pastor3=o=>jose({robe:'#a5533c',cloth:'#c9c3a8',beard:'#9a9080',...o});
+const S3=[
+// portada
+()=>`${campo(43)}${rayos(220,40,'#ffe9a3',.14)}${luz(220,90,70,'#fff1b8',.4)}
+ ${W(220,150,1,T('stars',`<g class="float">${angel({hands:'open'})}</g>`))}
+ ${W(330,268,.9,fogata())}
+ ${W(80,280,1.1,T('hearts',`<g class="breathe">${pastor1({wow:true})}</g>`))}${W(160,282,1,T('hearts',`<g class="breathe" style="animation-delay:-1s">${pastor2({wow:true})}</g>`))}
+ ${W(250,290,.7,T('bee',`<g class="hop">${oveja(true)}</g>`))}${W(380,292,.6,T('bee',`<g class="hop2">${oveja(true)}</g>`))}`,
+// 1 el campo
+()=>`${campo(47)}${luna(320,64,'#151b48')}
+ ${[[70,250],[150,262],[260,256],[340,266]].map(([x,y],i)=>`<ellipse cx="${x}" cy="${y}" rx="${10+i%2*5}" ry="6" fill="#6a6f78"/>`).join('')}
+ ${[[30,266],[110,276],[200,270],[300,280],[370,272]].map(([x,y])=>W(x,y,1,`<g class="sway"><path d="M-6 0 q2 -14 4 -16 M0 0 q0 -16 1 -20 M6 0 q-2 -12 -4 -15" stroke="#5f8a50" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>`)).join('')}
+ ${W(200,284,.55,T('bee',`<g class="hop">${oveja(true)}</g>`))}`,
+// 2 pastores y fogata
+()=>`${campo(53)}${luna(340,56,'#151b48')}
+ ${W(200,262,1.2,T('stars',fogata()))}
+ ${W(100,276,1.15,T('hearts',`<g class="breathe">${pastor1()}</g>`))}${W(296,278,1.1,T('hearts',`<g class="breathe" style="animation-delay:-1.2s">${pastor2()}</g>`))}
+ ${W(150,292,.75,T('bee',ovejaDuerme(true)))}${W(250,294,.7,T('bee',ovejaDuerme(true)))}${W(360,290,.65,T('bee',ovejaDuerme(true)))}
+ ${W(374,250,1,`<g class="zzz"><text font-family="Fredoka" font-weight="700" font-size="14" fill="#fff1b8">z</text></g>`)}`,
+// 3 aparece un ángel
+()=>`${campo(59)}${rayos(200,60,'#ffe28a',.22)}
+ ${W(200,170,1,`<g class="glow"><circle r="150" fill="#ffd970" opacity=".28"/><circle r="90" fill="#fff1b8" opacity=".35"/></g>`)}
+ ${W(200,170,1.25,T('light',`<g class="float">${angel({hands:'open'})}</g>`))}
+ ${W(70,284,1,T('hearts',pastor1({wow:true})))}${W(330,284,1,T('hearts',pastor2({wow:true})))}
+ ${W(140,294,.6,T('bee',`<g class="hop">${oveja(true)}</g>`))}${W(260,294,.6,T('bee',`<g class="hop2">${oveja(true)}</g>`))}`,
+// 4 tuvieron miedo
+()=>`${campo(61)}${luz(200,60,120,'#ffd970',.35)}
+ ${W(110,280,1.3,T('hearts',`<g class="shiver">${pastor1({hands:'cover',wow:true})}</g>`))}
+ ${W(250,282,1.25,T('hearts',`<g class="shiver" style="animation-delay:-.2s">${pastor2({hands:'cover',wow:true})}</g>`))}
+ ${marca(124,122,'!','#ffd56b')}${marca(266,124,'!','#ffd56b')}
+ ${W(340,292,.8,T('bee',`<g class="hop">${oveja(true)}</g>`))}${W(40,294,.75,T('bee',`<g class="hop2">${oveja(true)}</g>`))}`,
+// 5 no tengan miedo
+()=>`${campo(67)}${rayos(200,120,'#ffe9a3',.16)}${luz(200,150,110,'#fff1b8',.4)}
+ ${W(200,236,1.45,T('miedo',`<g class="float">${angel({hands:'open',happy:true})}</g>`))}
+ ${W(60,286,.95,T('hearts',pastor1({wow:true})))}${W(340,286,.95,T('hearts',pastor2()))}`,
+// 6 en la ciudad de David
+()=>`${campo(71)}${W(318,60,.9,T('stars',estrella(16)))}
+ <path d="M60 300 Q150 270 220 250 Q290 232 316 214" stroke="#a89a6a" stroke-width="14" fill="none" stroke-linecap="round" opacity=".8"/>
+ ${pueblo([[296,214,24,22],[318,210,26,30],[342,214,22,20]],'#4b3f78','#3b3166',true)}
+ ${W(110,240,1.15,T('stars',`<g class="float">${angel({hands:'wave'})}</g>`))}
+ ${W(210,288,.9,T('hearts',pastor3()))}${W(260,292,.6,T('bee',`<g class="hop">${oveja(true)}</g>`))}`,
+// 7 el pesebre en una nube de luz
+()=>`${campo(73)}${rayos(200,150,'#fff4c8',.2)}
+ ${W(200,150,1,`<g class="glow"><circle r="100" fill="#fff1b8" opacity=".3"/></g>`)}
+ ${W(200,176,2,nube('#fffbe6'))}
+ ${W(200,170,1.3,T('light',`<g class="float">${pesebre()}</g>`))}
+ ${W(320,282,.9,T('hearts',pastor1({wow:true})))}${W(80,282,.9,T('hearts',pastor3({wow:true})))}`,
+// 8 muchísimos ángeles
+()=>`${campo(79)}${luz(200,90,140,'#ffe9a3',.25)}
+ ${[[60,110,.55,0],[140,80,.6,.6],[260,80,.6,1.2],[340,110,.55,1.8],[200,140,.7,.3],[100,190,.5,2.1],[300,190,.5,.9]].map(([x,y,s,d])=>W(x,y,s,T('sing',`<g class="float" style="animation-delay:-${d}s">${angel({sing:true,hands:'pray'})}</g>`))).join('')}
+ ${notas(40,70)}${notas(196,54)}${notas(350,64)}
+ ${W(110,290,.8,T('hearts',pastor1({wow:true})))}${W(290,290,.8,T('hearts',pastor2({wow:true})))}`,
+// 9 ¡Vamos a Belén!
+()=>`${cielo('','#1b2354','#3b3f86','#3a5a44',236)}${estrellitas(36,83)}${loma(238,'#3a5a44',14)}
+ ${W(330,70,.8,T('stars',estrella(14)))}
+ ${W(110,278,1.2,T('vamos',`<g class="walk">${pastor1({hands:'up'})}</g>`))}
+ ${W(230,280,1.2,T('hearts',`<g class="walk" style="animation-delay:-.3s">${pastor2()}${W(-16,-24,.55,oveja())}</g>`))}
+ ${W(320,284,1.1,T('vamos',`<g class="walk" style="animation-delay:-.15s">${pastor3({hands:'wave'})}</g>`))}`,
+// 10 de rodillas junto al pesebre
+()=>`${cielo('','#e7a75e','#f6d293','#c8975a',232)}
+ <rect x="-600" y="-900" width="1600" height="1800" fill="#b87a45" opacity=".22"/>
+ ${[40,360].map(x=>`<rect x="${x}" y="-200" width="10" height="440" fill="#8a5a34" opacity=".5"/>`).join('')}
+ ${luz(200,206,70)}
+ ${W(118,256,1.1,T('hearts',maria({hands:'pray',happy:true})))}${W(282,256,1.1,T('hearts',jose({staff:true})))}
+ ${W(200,262,1.3,T('light',pesebre()))}
+ ${W(56,304,1,T('hearts',pastor1({hands:'pray'})))}${W(344,304,1,T('hearts',pastor2({hands:'pray'})))}`,
+// 11 María guardaba todo en su corazón
+()=>`${cielo('','#e7a75e','#f6d293','#c8975a',230)}<rect x="-600" y="-900" width="1600" height="1800" fill="#b87a45" opacity=".22"/>
+ ${W(150,280,1.5,T('baby',`${maria({happy:true})}${W(2,-46,1,bebeBrazos())}<circle cx="-14" cy="-44" r="5.5" fill="${SKIN}"/><circle cx="20" cy="-46" r="5.5" fill="${SKIN}"/>`))}
+ ${corazones(150,110)}
+ ${W(270,278,1,T('hearts',`<g class="bob">${pastor3({hands:'open'})}</g>`))}
+ ${W(340,282,.95,T('hearts',`<g class="bob" style="animation-delay:-1s">${persona('#d9774f','#2f1f14',{wow:true})}</g>`))}
+ ${W(370,288,.75,T('hearts',`<g class="hop">${persona('#7f6bc4','#4a2e1c',{wow:true})}</g>`))}`,
+// 12 volvieron cantando
+()=>`${cielo('','#ffb38a','#ffe3b0','#8fbf62',230)}<circle cx="200" cy="230" r="60" fill="#ffd970" class="glow"/>${loma(232,'#86b65a',16)}
+ ${W(90,278,1.15,T('sing',`<g class="hop">${pastor1({sing:true})}</g>`))}${W(190,282,1.15,T('sing',`<g class="hop2">${pastor2({sing:true,hands:'up'})}</g>`))}
+ ${W(290,280,1.1,T('sing',`<g class="hop">${pastor3({sing:true})}</g>`))}
+ ${notas(104,140,'#c8573a')}${notas(206,140,'#7b4aa8')}${notas(306,146,'#2f8a7a')}
+ ${W(340,294,.7,T('bee',`<g class="walk">${oveja()}</g>`))}${W(40,292,.65,T('bee',`<g class="walk">${oveja()}</g>`))}`
+];
+/* ---------- cuento 4: Jesús niño en el templo ---------- */
+const camino=(top,bot,ground,road='#e8d4a2')=>`${cielo('',top,bot,ground,226)}${loma(224,ground,18)}<path d="M-600 262 Q100 246 200 254 Q320 262 1000 244 L1000 300 L-600 300Z" fill="${road}"/>`;
+const ciudadLejos=(x,y,s)=>W(x,y,s,murallas())+W(x,y-80*s,s*.5,templo());
+const S4=[
+// portada
+()=>`${cielo('','#9fd3ee','#fdf0d6','#e8dcc4',250)}${W(60,50,.9,`<g class="drift">${nube()}</g>`)}
+ ${W(200,250,1.1,T('stars',templo()))}
+ ${W(200,300,1.1,T('hearts',`<g class="hop">${jesusNino({happy:true})}</g>`))}
+ ${W(80,300,1,T('hearts',`<g class="breathe">${maria()}</g>`))}${W(330,300,1,T('hearts',`<g class="breathe" style="animation-delay:-1s">${jose()}</g>`))}`,
+// 1 Jesús crece en Nazaret
+()=>`${cielo('','#a9d8f0','#f1f4e2','#c9b07a',232)}${W(300,50,.8,`<g class="drift">${nube()}</g>`)}
+ ${W(110,236,1,taller())}${W(110,278,1.05,T('saw',`<g class="nod">${jose()}</g>`))}${W(100,284,.85,T('saw',banco()))}
+ ${W(260,282,1.05,T('hearts',`<g class="hop">${jesusNino({happy:true,hands:'up'})}</g>`))}
+ ${W(330,286,.8,T('ball',`<g class="hop2"><circle cy="-12" r="12" fill="#e0684a"/><path d="M-12 -12 h24 M0 -24 v24" stroke="#fff" stroke-width="2.5"/></g>`))}
+ ${W(380,250,.7,T('bee',`<g class="hop">${oveja()}</g>`))}`,
+// 2 viaje a Jerusalén
+()=>`${camino('#f7c58c','#fde8c4','#c9b67a')}
+ ${ciudadLejos(330,224,.42)}
+ ${W(130,276,1.1,`<g class="walk">${T('ia',burro())}${W(-2,-46,.82,T('hearts',maria()))}</g>`)}
+ ${W(54,276,1,T('hearts',`<g class="walk" style="animation-delay:-.2s">${jose({staff:true})}</g>`))}
+ ${W(210,282,.85,T('hearts',`<g class="walk" style="animation-delay:-.4s">${jesusNino()}</g>`))}
+ ${W(270,268,.75,T('hearts',`<g class="walk" style="animation-delay:-.1s">${persona('#d9774f','#2f1f14')}</g>`))}${W(296,270,.6,T('hearts',`<g class="walk">${persona('#7f6bc4','#4a2e1c')}</g>`))}`,
+// 3 la fiesta
+()=>`${cielo('','#9fd6f2','#fdf3dc','#e3cfa0',236)}
+ ${pueblo([[40,240,70,96],[120,240,64,110],[280,240,64,104],[360,240,70,92]],'#f6ebd4','#c98d5a',false)}
+ ${W(200,96,1.2,tela('#e0684a','#3f86d6'))}${W(200,130,1,tela('#f6c453','#3f9a6b'))}
+ ${W(70,280,1,T('fruit',canasta(['#e0684a','#f6c453','#7ab84e'])))}${W(330,282,1,T('fruit',canasta(['#8a4aa8','#e0684a','#f6c453'])))}
+ ${W(130,284,1,T('hearts',`<g class="hop">${persona('#3f9a6b','#4a2e1c',{hands:'up',happy:true})}</g>`))}
+ ${W(200,288,.9,T('hearts',`<g class="hop2">${jesusNino({happy:true})}</g>`))}
+ ${W(270,284,1,T('sing',`<g class="hop">${persona('#d9774f','#2f1f14',{sing:true})}</g>`))}${notas(276,150,'#7b4aa8')}`,
+// 4 Jesús se quedó
+()=>`${camino('#f4b88a','#fde4c2','#c9b67a')}
+ ${W(320,236,.7,T('stars',templo()))}
+ ${W(40,250,.6,`<g class="walk">${burro()}</g>`)}${W(90,252,.55,`<g class="walk">${persona('#d9774f','#2f1f14')}</g>`)}${W(10,252,.5,`<g class="walk">${persona('#7f6bc4','#4a2e1c')}</g>`)}
+ ${W(250,288,1.15,T('hearts',`<g class="breathe">${jesusNino({wow:true})}</g>`))}
+ ${marca(262,166,'!','#ffd56b')}`,
+// 5 María y José conversando
+()=>`${camino('#f7c58c','#fde8c4','#c9b67a')}${W(300,60,.8,`<g class="drift2">${nube()}</g>`)}
+ ${W(160,278,1.3,T('hearts',`<g class="nod">${maria()}</g>`))}${W(250,280,1.3,T('hearts',`<g class="nod" style="animation-delay:-1.6s">${jose({staff:true})}</g>`))}
+ ${W(350,280,.9,T('ia',`<g class="breathe">${quieto(burro())}</g>`))}
+ ${W(60,266,.7,T('hearts',`<g class="walk">${persona('#3f9a6b','#4a2e1c')}</g>`))}`,
+// 6 ¡Jesús no estaba!
+()=>`${cielo('','#1d2350','#3a3f86','#4a4060',236)}${estrellitas(34,91)}${loma(238,'#433a5a',14)}
+ ${W(330,264,.9,fogata())}
+ ${W(120,280,1.2,T('hearts',`<g class="shiver">${maria({hands:'chest',wow:true})}</g>`))}${W(210,282,1.2,T('hearts',`<g class="shiver" style="animation-delay:-.2s">${jose({wow:true})}</g>`))}
+ ${W(290,284,1,T('hearts',persona('#d9774f','#2f1f14',{frown:true})))}
+ ${marca(124,120,'?','#ffd56b')}${marca(216,118,'?','#a9d4ef')}`,
+// 7 vuelven a Jerusalén
+()=>`${camino('#f4a46e','#fbd8a4','#c69a63')}
+ ${ciudadLejos(330,224,.5)}
+ ${W(170,278,1.2,T('hearts',`<g class="walk fast">${maria()}</g>`))}${W(90,280,1.2,T('hearts',`<g class="walk fast" style="animation-delay:-.2s">${jose({staff:true})}</g>`))}
+ ${W(240,280,.85,T('ia',`<g class="walk fast">${burro()}</g>`))}`,
+// 8 en el templo
+()=>`${cielo('','#8fd0f0','#e6f4f2','#ece2cc',262)}${W(60,40,.8,`<g class="drift">${nube()}</g>`)}
+ ${W(200,262,1.25,T('light',templo()))}
+ ${W(200,10,1,`<g class="tw">${W(-90,70,1,`<path d="${starPath(8)}" fill="#fff3b0"/>`)}${W(96,60,1,`<path d="${starPath(6)}" fill="#fff3b0"/>`)}</g>`)}
+ ${W(60,300,.9,T('hearts',`<g class="hop">${maria({wow:true})}</g>`))}${W(340,300,.9,T('hearts',`<g class="hop2">${jose({wow:true})}</g>`))}`,
+// 9 con los maestros
+()=>`${cielo('','#f6ecd8','#efe2c8','#d9c8a4',240)}<rect x="-600" y="-900" width="1600" height="1140" fill="#f6efe0"/>
+ ${[40,360].map(x=>`<rect x="${x-14}" y="20" width="28" height="220" fill="#fff"/><rect x="${x-18}" y="12" width="36" height="10" fill="#e6ddcc"/>`).join('')}
+ <rect x="-600" y="240" width="1600" height="900" fill="#d9c8a4"/>
+ ${W(200,280,1.1,T('stars',`<g class="breathe">${jesusNino({hands:'open'})}</g>`))}
+ ${W(100,280,1.15,T('stars',`<g class="nod">${maestro()}</g>`))}${W(300,280,1.15,T('stars',`<g class="nod" style="animation-delay:-1.5s">${maestro({robe:'#8a5a7a',beard:'#bfb8ac'})}</g>`))}
+ ${marca(212,170,'?','#3f86d6')}`,
+// 10 todos se asombraban
+()=>`${cielo('','#f6ecd8','#efe2c8','#d9c8a4',240)}<rect x="-600" y="-900" width="1600" height="1140" fill="#f6efe0"/>
+ <rect x="-600" y="240" width="1600" height="900" fill="#d9c8a4"/>${luz(200,190,60,'#fff1b8',.4)}
+ ${W(200,280,1.15,T('stars',`<g class="breathe">${jesusNino({happy:true})}</g>`))}
+ ${W(90,280,1.1,T('stars',maestro({wow:true,hands:'up'})))}${W(310,280,1.1,T('stars',maestro({wow:true,robe:'#8a5a7a',beard:'#bfb8ac',hands:'chest'})))}
+ ${W(370,284,.9,T('stars',maestro({wow:true,robe:'#4f7a5a'})))}
+ ${marca(84,124,'!','#ffd56b')}${marca(318,124,'!','#ffd56b')}`,
+// 11 el abrazo
+()=>`${cielo('','#f9d7c6','#fde9cf','#d9c8a4',240)}${W(200,240,.9,`<g opacity=".35">${templo()}</g>`)}
+ ${W(170,286,1.4,T('hearts',`<g class="breathe">${maria({happy:true})}${W(14,-2,.75,jesusNino({happy:true}))}<circle cx="-4" cy="-46" r="6" fill="${SKIN}"/><circle cx="30" cy="-48" r="6" fill="${SKIN}"/></g>`))}
+ ${corazones(180,110)}
+ ${W(300,284,1.3,T('hearts',`<g class="nod">${jose({happy:true,hands:'chest'})}</g>`))}`,
+// 12 ayudando en el taller
+()=>`${cielo('','#ffcb84','#ffe8c2','#c9b07a',232)}<circle cx="330" cy="70" r="26" fill="#fff1c4" class="glow"/>
+ ${W(200,236,1.3,taller())}
+ ${W(240,282,1.15,T('saw',`<g class="nod">${jose({happy:true})}</g>`))}
+ ${W(150,284,1,T('hearts',`<g class="bob">${jesusNino({happy:true})}</g>`))}${W(196,288,.95,T('saw',banco()))}
+ ${W(340,290,.6,T('bee',`<g class="hop">${oveja()}</g>`))}`
+];
+/* ---------- cuento 5: Los sabios y la estrella ---------- */
+const desierto=(seed=101)=>`${cielo('','#141a44','#33307a','#5a4a72',236)}${estrellitas(50,seed)}
+ <path d="M-600 236 Q60 206 180 228 Q300 250 1000 214 L1000 900 L-600 900Z" fill="#6b5480"/><path d="M-600 262 Q120 240 240 256 Q340 268 1000 248 L1000 900 L-600 900Z" fill="#7d6290"/>`;
+const sabios3=(y=280,s=1,cls='breathe',o={})=>[0,1,2].map(i=>W(110+i*90,y+(i%2)*4,s,T('stars',`<g class="${cls}" style="animation-delay:-${i*.5}s">${sabioN(i,o)}</g>`))).join('');
+const palacio=()=>`${cielo('','#6b3f8a','#a76a9a','#7a3a52',236)}<rect x="-600" y="-900" width="1600" height="1136" fill="#8a4a7a" opacity=".35"/>
+ ${[30,370].map(x=>`<rect x="${x-14}" y="20" width="28" height="216" fill="#f0dcc0"/><rect x="${x-18}" y="12" width="36" height="12" rx="3" fill="#e2c9a6"/>`).join('')}
+ <path d="M80 236 L320 236 L310 250 L90 250Z" fill="#b2283a"/>`;
+const S5=[
+// portada
+()=>`${desierto(103)}<g class="shooting"><path d="M-40 10 l26 10" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".9"/></g>
+ ${W(300,60,1.1,T('stars',estrella(24)))}${W(300,60,1,`<g class="glow"><circle r="60" fill="#fff3b0" opacity=".2"/></g>`)}
+ ${[0,1,2].map(i=>W(70+i*110,262+i*8,.75,T('stars',`<g class="walk" style="animation-delay:-${i*.25}s">${camello({blanket:SAB[i][0]})}${W(-4,-58,.72,sabioN(i))}</g>`))).join('')}`,
+// 1 mirando el cielo
+()=>`${cielo('','#141a44','#2d3377','#8a6a8a',230)}${estrellitas(60,107)}
+ ${W(330,60,.6,`<path d="M-20 0 h40" stroke="#fff8d6" stroke-width="1.5" stroke-dasharray="2 6" class="tw"/>`)}
+ <rect x="-600" y="230" width="1600" height="16" fill="#b08a7a"/>${Array.from({length:20},(_,i)=>`<rect x="${-20+i*24}" y="214" width="12" height="16" fill="#b08a7a"/>`).join('')}
+ ${sabios3(278,1.1,'breathe',{hands:'up'})}`,
+// 2 una estrella nueva
+()=>`${cielo('','#0f1440','#2b2f72','#3a3060',244)}${estrellitas(70,109)}${rayos(200,100,'#fff3b0',.14)}
+ ${W(200,100,1.8,T('stars',estrella(22)))}
+ ${sabios3(286,.8,'hop',{wow:true})}`,
+// 3 preparan el viaje
+()=>`${cielo('','#f4a46e','#fbd8a4','#d8a878',228)}${W(80,56,.8,`<g class="drift2">${nube()}</g>`)}
+ ${W(300,282,1.1,T('stars',`<g class="breathe">${quieto(camello({blanket:SAB[0][0]}))}</g>`))}
+ ${W(70,284,1.05,T('stars',`<g class="bob">${sabioN(1,{hands:'up',happy:true})}</g>`))}${W(180,286,1.05,T('stars',`<g class="bob" style="animation-delay:-1s">${sabioN(2,{happy:true})}</g>`))}
+ ${W(120,292,.75,T('gift',cofre('oro')))}${W(220,294,.75,T('gift',cofre('incienso')))}${W(160,296,.7,T('gift',cofre('mirra')))}`,
+// 4 por el desierto
+()=>`${cielo('','#ffcf7a','#fff0c8','#f0c47a',226)}<circle cx="320" cy="70" r="34" fill="#fff6c8" class="glow"/>
+ <path d="M-600 226 Q60 190 180 214 Q300 236 1000 198 L1000 900 L-600 900Z" fill="#e8b56a"/><path d="M-600 260 Q120 236 240 250 Q340 262 1000 240 L1000 900 L-600 900Z" fill="#f2c47e"/>
+ ${[0,1,2].map(i=>W(80+i*120,268+(i%2)*6,.8,T('stars',`<g class="walk" style="animation-delay:-${i*.25}s">${camello({blanket:SAB[i][0]})}${W(-4,-58,.72,sabioN(i))}</g>`))).join('')}`,
+// 5 en Jerusalén
+()=>`${cielo('','#9fd6f2','#fdf3dc','#e3cfa0',236)}
+ ${pueblo([[40,240,70,90],[120,240,60,104],[290,240,64,98],[370,240,70,86]],'#f6ebd4','#c98d5a',false)}
+ ${W(90,282,1.05,T('donde',sabioN(0,{hands:'open'})))}${W(170,286,1.05,T('donde',`<g class="bob">${sabioN(1)}</g>`))}${W(250,282,1.05,T('donde',`<g class="bob" style="animation-delay:-1s">${sabioN(2)}</g>`))}
+ ${W(340,284,.95,T('hearts',persona('#d9774f','#2f1f14',{wow:true})))}${marca(260,132,'?','#3f86d6')}`,
+// 6 Herodes
+()=>`${palacio()}
+ ${W(200,246,1,trono())}${W(200,250,1.3,T('grr',`<g class="breathe">${herodes()}</g>`))}
+ ${W(70,284,1.1,T('stars',guardia()))}${W(330,284,1.1,T('stars',guardia()))}`,
+// 7 los sacerdotes
+()=>`${palacio()}
+ ${W(130,246,.85,trono())}${W(130,250,1.1,T('grr',herodes()))}
+ ${W(250,282,1.1,T('stars',`<g class="nod">${maestro()}</g>`))}${W(340,282,1.1,T('stars',`<g class="nod" style="animation-delay:-1.5s">${maestro({robe:'#8a5a7a',beard:'#bfb8ac'})}</g>`))}
+ ${W(300,120,1,T('stars',W(0,0,1,`<g class="float"><path d="${starPath(10)}" fill="#ffe27a"/></g>`)))}`,
+// 8 en secreto
+()=>`${palacio()}<rect x="-600" y="-900" width="1600" height="1800" fill="#1d2350" opacity=".35"/>
+ ${W(120,282,1.25,T('shh',`<g class="nod">${herodes()}</g>`))}
+ ${W(240,286,1,T('stars',sabioN(0,{wow:true})))}${W(310,288,1,T('stars',sabioN(1,{wow:true})))}${W(370,286,.95,T('stars',sabioN(2)))}
+ ${W(170,150,1,`<g class="zzz"><text font-family="Fredoka" font-weight="700" font-size="18" fill="#fff1b8">...</text></g>`)}`,
+// 9 la estrella se detuvo
+()=>`${desierto(113)}${rayos(306,60,'#fff3b0',.16)}
+ ${W(306,64,1.4,T('stars',estrella(20)))}<path d="M306 90 L306 160" stroke="#fff3b0" stroke-width="3" stroke-dasharray="4 8" class="tw"/>
+ ${W(306,226,1.1,casa(80,64,'#f1d6a8','#c98d5a',true))}
+ ${[0,1,2].map(i=>W(50+i*70,282+(i%2)*4,.95,T('stars',`<g class="hop${i%2?'2':''}">${sabioN(i,{hands:'up',happy:true})}</g>`))).join('')}`,
+// 10 lo adoran
+()=>`${cielo('','#e7a75e','#f6d293','#c8975a',232)}<rect x="-600" y="-900" width="1600" height="1800" fill="#b87a45" opacity=".22"/>
+ ${luz(300,190,70)}
+ ${W(300,276,1.35,T('baby',`${maria({happy:true})}${W(2,-46,1,bebeBrazos())}<circle cx="-14" cy="-44" r="5.5" fill="${SKIN}"/><circle cx="20" cy="-46" r="5.5" fill="${SKIN}"/>`))}
+ ${[0,1,2].map(i=>W(50+i*70,296+(i%2)*4,.9,T('hearts',`<g class="breathe" style="animation-delay:-${i*.6}s">${sabioN(i,{hands:'pray'})}</g>`))).join('')}`,
+// 11 oro, incienso y mirra
+()=>`${cielo('','#e7a75e','#f6d293','#c8975a',232)}<rect x="-600" y="-900" width="1600" height="1800" fill="#b87a45" opacity=".22"/>
+ <ellipse cx="200" cy="262" rx="190" ry="20" fill="#d9a86a"/>
+ ${W(90,264,1.6,T('gold',cofre('oro')))}${W(200,264,1.6,T('stars',cofre('incienso')))}${W(310,264,1.6,T('stars',cofre('mirra')))}`,
+// 12 otro camino
+()=>`${desierto(127)}${luna(340,52,'#141a44')}
+ ${W(262,90,1,`<g class="float"><ellipse rx="64" ry="34" fill="#fff" opacity=".85"/><circle cx="-60" cy="44" r="8" fill="#fff" opacity=".7"/><circle cx="-76" cy="60" r="5" fill="#fff" opacity=".6"/>${W(0,34,.42,angel({hands:'open'}))}</g>`)}
+ ${[0,1,2].map(i=>W(70+i*62,264+(i%2)*4,.85,T('stars',`<g class="breathe" style="animation-delay:-${i}s">${sabioN(i,{sleep:true})}</g>`))).join('')}
+ ${W(96,160,1,`<g class="zzz"><text font-family="Fredoka" font-weight="700" font-size="16" fill="#fff1b8">z</text></g>`)}${W(160,166,1,`<g class="zzz2"><text font-family="Fredoka" font-weight="700" font-size="14" fill="#fff1b8">z</text></g>`)}
+ <path d="M250 300 Q320 276 460 262" stroke="#c9a77a" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="2 16"/>
+ ${[0,1,2].map(i=>W(290+i*44,292-i*7,.42,`<g class="walk" style="animation-delay:-${i*.25}s">${camello({blanket:SAB[i][0]})}</g>`)).join('')}`
+];
+const DATA=[
+{
+"title": "El ángel visita a María",
+"when": "Adviento · diciembre",
+"cita": "Lucas 1:26-38",
+"conv": "María confió en Dios aunque no entendía todo. ¿Cuándo confiaste tú en alguien que te quiere?",
+"texts": [
+"Hace mucho tiempo, en un pueblito llamado Nazaret, vivía una joven buena y sencilla. Se llamaba María.",
+"María ayudaba en casa, buscaba agua en el pozo y le gustaba hablar con Dios.",
+"María se iba a casar con José, un carpintero bueno de la familia del rey David.",
+"Un día, Dios envió a un ángel desde el cielo. El ángel se llamaba Gabriel.",
+"Gabriel entró donde estaba María y le dijo: “¡Hola, María, llena de gracia! El Señor está contigo”.",
+"María se sorprendió mucho. Pensaba: “¿Qué querrá decir este saludo?”",
+"“No tengas miedo, María”, dijo el ángel. “Dios te quiere mucho.”",
+"“Vas a tener un bebé. Lo llamarás Jesús. Será grande y lo llamarán Hijo del Altísimo.”",
+"“Jesús será rey para siempre, y su reino no tendrá fin.”",
+"María preguntó: “¿Cómo será esto?” El ángel respondió: “El Espíritu Santo vendrá sobre ti. El niño será el Hijo de Dios.”",
+"“Tu prima Elisabet, que era mayor, también va a tener un bebé. Porque para Dios no hay nada imposible.”",
+"María dijo: “Aquí estoy. Soy la sierva del Señor. Que se haga como tú dices”. Y el ángel se fue."
+]
+},
+{
+"title": "Jesús nace en Belén",
+"when": "Nochebuena · 24 de diciembre",
+"cita": "Lucas 2:1-7",
+"conv": "Jesús nació en un lugar muy sencillo. ¿Qué regalo le darías tú al niño Jesús?",
+"texts": [
+"Hace mucho tiempo, un rey muy poderoso llamado César Augusto mandó a contar a toda la gente de su reino.",
+"Cada familia tenía que ir al pueblo de sus abuelos para anotarse en una lista.",
+"José vivía en Nazaret con María. José era de la familia del rey David, y David era de Belén.",
+"“María, tenemos que ir a Belén”, dijo José. María asintió. Su bebé ya estaba por nacer.",
+"Salieron de Nazaret. El camino era largo, con subidas y bajadas, piedras y polvo.",
+"Caminaron muchos días. De noche, las estrellas los acompañaban.",
+"Por fin vieron las casitas de Belén. “¡Llegamos!”, dijo José.",
+"Pero en Belén había muchísima gente. José tocó la puerta del mesón, la posada del pueblo.",
+"“Lo siento, aquí ya no hay lugar”, les dijeron.",
+"José y María buscaron un lugar sencillo para descansar, donde dormían los animales.",
+"Esa noche nació el niño Jesús, el primer bebé de María, su hijito querido.",
+"María lo envolvió en pañales y lo acostó en un pesebre, donde comen los animales. Jesús era el regalo más grande de Dios para el mundo."
+]
+},
+{
+"title": "Los pastores y los ángeles",
+"when": "Navidad · 25 de diciembre",
+"cita": "Lucas 2:8-20",
+"conv": "Los pastores corrieron a contar la buena noticia. ¿A quién le contarías tú una noticia feliz?",
+"texts": [
+"Cerca de Belén había un campo grande, con hierba y piedras.",
+"Esa misma noche, unos pastores cuidaban sus ovejas. No dormían: vigilaban para que ninguna se perdiera.",
+"¡De pronto, apareció un ángel del Señor! Una luz muy brillante los rodeó.",
+"Los pastores tuvieron mucho miedo. ¡Nunca habían visto algo así!",
+"El ángel les dijo: “No tengan miedo. Les traigo una noticia de gran alegría para todo el pueblo”.",
+"“Hoy les nació en la ciudad de David un Salvador. Es Cristo, el Señor.”",
+"“Así lo van a reconocer: es un bebé envuelto en pañales, acostado en un pesebre.”",
+"De repente aparecieron muchísimos ángeles. Todos cantaban: “¡Gloria a Dios en las alturas, y en la tierra paz!”",
+"Cuando los ángeles volvieron al cielo, los pastores se dijeron: “¡Vamos a Belén a ver lo que pasó!”",
+"Fueron corriendo y encontraron a María, a José y al bebé acostado en el pesebre.",
+"Los pastores contaron todo lo que el ángel les dijo. La gente se asombraba. María guardaba todo esto en su corazón.",
+"Los pastores volvieron al campo cantando y dando gracias a Dios por todo lo que vieron."
+]
+},
+{
+"title": "Jesús niño en el templo",
+"when": "Sagrada Familia · 27 de diciembre",
+"cita": "Lucas 2:41-52",
+"conv": "A Jesús le gustaba aprender de Dios. ¿Qué te gustaría aprender a ti sobre Dios?",
+"texts": [
+"El niño Jesús creció en Nazaret con María y José. Era fuerte, sabio, y Dios estaba con él.",
+"Cada año, la familia viajaba a Jerusalén para la gran fiesta de la Pascua.",
+"Cuando Jesús cumplió 12 años, fueron otra vez a la fiesta. ¡Había música, gente y mucha alegría!",
+"Cuando terminó la fiesta, todos emprendieron el regreso a casa. Pero Jesús se quedó en Jerusalén.",
+"María y José no se dieron cuenta. Pensaban que iba con los primos y los amigos.",
+"Caminaron todo un día. En la noche lo buscaron entre la familia y los conocidos. ¡Jesús no estaba!",
+"Muy preocupados, volvieron a Jerusalén a buscarlo.",
+"Lo buscaron por todas partes. ¡Después de tres días lo encontraron en el templo!",
+"Jesús estaba sentado con los maestros. Los escuchaba y les hacía preguntas.",
+"Todos se asombraban de lo mucho que entendía y de sus respuestas.",
+"María le dijo: “Hijo, ¿por qué nos hiciste esto? Tu padre y yo te buscábamos muy angustiados”. Jesús respondió: “¿Por qué me buscaban? ¿No sabían que debo estar en la casa de mi Padre?”",
+"Jesús volvió a Nazaret con ellos y los obedecía. Crecía en sabiduría y en estatura, y Dios y la gente lo querían."
+]
+},
+{
+"title": "Los sabios y la estrella",
+"when": "Día de Reyes · 6 de enero",
+"cita": "Mateo 2:1-12",
+"conv": "La estrella guió a los sabios hasta Jesús. ¿Quién te ayuda a ti a encontrar el buen camino?",
+"texts": [
+"Muy lejos, en el oriente, vivían unos sabios. Les gustaba mirar el cielo y contar las estrellas.",
+"Una noche vieron una estrella nueva, más brillante que todas.",
+"“¡Ha nacido un rey!”, dijeron. “Vamos a buscarlo para adorarlo.”",
+"Viajaron por el desierto muchos días y muchas noches.",
+"Llegaron a la gran ciudad de Jerusalén y preguntaron: “¿Dónde está el rey que ha nacido? Vimos su estrella”.",
+"El rey Herodes se enteró y no se puso contento. Él no quería otro rey.",
+"Los sacerdotes le dijeron a Herodes que el Cristo nacería en Belén, como dijo un profeta.",
+"Herodes llamó a los sabios en secreto: “Vayan a Belén. Cuando lo encuentren, avísenme”.",
+"Los sabios salieron, y la estrella iba delante de ellos. ¡Se detuvo sobre la casa donde estaba el niño!",
+"Entraron y vieron al niño Jesús con su mamá, María. Se arrodillaron para adorarlo.",
+"Abrieron sus cofres y le dieron regalos: oro, incienso y mirra.",
+"Dios les avisó en un sueño que no volvieran donde Herodes. Así que regresaron a su tierra por otro camino."
+]
+}
+];
+/* ---------- los cinco cuentos ---------- */
+const SC=[S1,S2,S3,S4,S5].map(a=>a.length>13?a:[...a,a[0]]);
+const ART=(inner,ar='xMidYMax meet')=>`<svg class="art" viewBox="0 0 400 300" preserveAspectRatio="${ar}" role="img" aria-hidden="true">${inner}</svg>`;
+const deck=document.getElementById('deck'),grid=document.getElementById('grid'),dots=document.getElementById('dots');
+const prev=document.getElementById('prev'),next=document.getElementById('next');
+grid.innerHTML=DATA.map((d,i)=>`<button class="tile" data-story="${i}"><div class="thumb">${ART(SC[i][0](),'xMidYMax slice')}<span class="num">${i+1}</span></div>
+ <div class="info"><b>${d.title}</b><small>${d.when}</small></div></button>`).join('');
+grid.addEventListener('click',e=>{const b=e.target.closest('.tile');if(b)openStory(+b.dataset.story)});
+
+let story=-1,pages=[],habla=[],cur=0,LAST=13;
+const cls=t=>t.length>190?' xlong':t.length>130?' long':'';
+function card(d,i){
+  if(i===0)return `<h1>${d.title}</h1><p class="sub">${d.cita} · Toca los dibujos y desliza para pasar la página</p>`;
+  if(i===LAST)return `<p class="q"><b>Para conversar:</b> ${d.conv}</p><div class="ends"><button class="restart">Volver a empezar</button>${story<DATA.length-1?`<button class="alt nextstory">Siguiente cuento</button>`:''}<button class="alt gohome">Ver los cuentos</button></div>`;
+  const t=d.texts[i-1];return `<p class="say${cls(t)}">${t}</p>`;
+}
+function openStory(n){
+  story=n;const d=DATA[n];LAST=SC[n].length-1;
+  habla=[d.title+'.',...d.texts,'Para conversar. '+d.conv];
+  deck.innerHTML=SC[n].map((s,i)=>`<section class="page${i?'':' on'}" aria-label="Página ${i}">
+   <div class="scene">${ART(s())}</div><div class="text">${card(d,i)}</div><div class="spacer"></div></section>`).join('');
+  pages=[...deck.children];cur=0;
+  dots.innerHTML=pages.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('');
+  prev.disabled=true;next.disabled=false;
+  document.body.className=document.body.className.replace(/\b(home|story)\b/g,'').trim()+' story';
+  deck.scrollLeft=0;
+  try{history.replaceState(null,'','#cuento-'+(n+1))}catch(e){}
+  if(reading){clearTimeout(rt);rt=setTimeout(()=>say(0),450)}
+}
+function showHome(){
+  if(synth)synth.cancel();
+  story=-1;deck.innerHTML='';pages=[];
+  document.body.className=document.body.className.replace(/\b(home|story)\b/g,'').trim()+' home';
+  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+}
+document.getElementById('back').onclick=showHome;
+
+/* ---------- pasar página ---------- */
+const go=i=>{if(!pages.length)return;i=Math.max(0,Math.min(pages.length-1,i));pages[i].scrollIntoView({behavior:'smooth',inline:'start',block:'nearest'})};
+prev.onclick=()=>go(cur-1);next.onclick=()=>go(cur+1);
+document.addEventListener('keydown',e=>{if(story<0)return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1);if(e.key==='Escape')showHome()});
+const setCur=i=>{
+  if(i===cur||!pages.length)return;cur=i;
+  pages.forEach((p,k)=>p.classList.toggle('on',k===i));
+  [...dots.children].forEach((d,k)=>d.classList.toggle('on',k===i));
+  prev.disabled=i===0;next.disabled=i===pages.length-1;
+  if(reading){clearTimeout(rt);rt=setTimeout(()=>say(i),450)}
+};
+let st;deck.addEventListener('scroll',()=>{clearTimeout(st);st=setTimeout(()=>setCur(Math.round(deck.scrollLeft/deck.clientWidth)),60)},{passive:true});
+addEventListener('resize',()=>go(cur));
+deck.addEventListener('click',e=>{
+  if(e.target.closest('.restart'))go(0);
+  else if(e.target.closest('.gohome'))showHome();
+  else if(e.target.closest('.nextstory'))openStory(story+1);
+});
+
+/* ---------- movimiento y voz ---------- */
+const moveBtn=document.getElementById('move');
+const setQuiet=q=>{document.body.classList.toggle('quiet',q);moveBtn.setAttribute('aria-pressed',!q);moveBtn.setAttribute('aria-label',q?'Movimiento: no':'Movimiento: sí');try{localStorage.setItem('belen-quiet',q?'1':'0')}catch(e){}};
+try{if(localStorage.getItem('belen-quiet')==='1')setQuiet(true)}catch(e){}
+moveBtn.onclick=()=>setQuiet(!document.body.classList.contains('quiet'));
+const readBtn=document.getElementById('read');
+const synth=window.speechSynthesis;
+let reading=false,rt,voz=null;
+const pref=['es-US','es-MX','es-419','es-VE','es-CO','es-AR','es-ES'];
+const pickVoice=()=>{if(!synth)return;const v=synth.getVoices().filter(x=>/^es/i.test(x.lang));voz=pref.map(p=>v.find(x=>x.lang.replace('_','-').toLowerCase()===p.toLowerCase())).find(Boolean)||v[0]||null};
+if(synth){pickVoice();synth.addEventListener?.('voiceschanged',pickVoice)}
+function say(i){
+  if(!synth||!pages[i])return;synth.cancel();
+  document.querySelectorAll('.say.reading').forEach(p=>p.classList.remove('reading'));
+  const u=new SpeechSynthesisUtterance(habla[i]);u.lang=voz?.lang||'es-US';if(voz)u.voice=voz;u.rate=.85;u.pitch=1.1;
+  const p=pages[i].querySelector('.say');if(p){p.classList.add('reading');u.onend=()=>p.classList.remove('reading')}
+  synth.speak(u);
+}
+readBtn.onclick=()=>{
+  if(!synth){readBtn.querySelector('span').textContent='Sin voz';return}
+  reading=!reading;readBtn.setAttribute('aria-pressed',reading);
+  if(reading)say(cur);else synth.cancel();
+};
+
+/* ---------- toques: salto, brillo y sonido ---------- */
+let ac=null;
+function chime(f=880){
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime;
+   [f,f*1.5].forEach((fr,k)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=fr;
+    g.gain.setValueAtTime(0,t+k*.08);g.gain.linearRampToValueAtTime(.12,t+k*.08+.02);g.gain.exponentialRampToValueAtTime(.001,t+k*.08+.5);
+    o.connect(g).connect(ac.destination);o.start(t+k*.08);o.stop(t+k*.08+.55)})}catch(e){}
+}
+const NS='http://www.w3.org/2000/svg';
+const sonidos={moo:'¡Muuu!',bee:'¡Beee!',ia:'¡I-aaa!',lleno:'¡No hay lugar!',baby:'¡Shhh!',knock:'¡Toc, toc!',llegamos:'¡Llegamos!',
+ splash:'¡Plif, plaf!',saw:'¡Ras, ras!',hola:'¡Hola, María!',miedo:'¡No tengan miedo!',sing:'¡Gloria a Dios!',vamos:'¡Vamos a Belén!',
+ ball:'¡Bote, bote!',fruit:'¡Ñam, ñam!',donde:'¿Dónde está el rey?',grr:'¡Hmm!',shh:'Psst...',gift:'¡Un regalo!',gold:'¡Oro!'};
+const SERIO={lleno:1,knock:1,grr:1};
+function spawn(svg,x,y,html,c='fly'){
+  const g=document.createElementNS(NS,'g');g.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)})`);g.style.pointerEvents='none';
+  g.innerHTML=`<g class="${c}">${html}</g>`;svg.appendChild(g);setTimeout(()=>g.remove(),1500);
+}
+function burbuja(svg,x,y,txt){
+  const w=txt.length*9+24;
+  spawn(svg,Math.max(w/2+4,Math.min(396-w/2,x)),Math.max(34,y-36),`<rect x="${-w/2}" y="-18" width="${w}" height="34" rx="17" fill="#fff" stroke="#3a2618" stroke-width="2"/><path d="M-6 15 L0 26 L6 15Z" fill="#fff" stroke="#3a2618" stroke-width="2" stroke-linejoin="round"/><rect x="-7" y="12" width="14" height="5" fill="#fff"/><text y="5" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="16" fill="#3a2618">${txt}</text>`,'bubble');
+}
+deck.addEventListener('click',e=>{
+  const t=e.target.closest('.t');if(!t)return;
+  const svg=t.ownerSVGElement;const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());
+  const fx=t.dataset.fx;
+  const c=SERIO[fx]?'shake':'pop';t.classList.remove('pop','shake');void t.getBoundingClientRect();t.classList.add(c);
+  setTimeout(()=>t.classList.remove(c),650);
+  chime(SERIO[fx]?330:fx==='hearts'?660:880);
+  if(sonidos[fx])burbuja(svg,p.x,p.y,sonidos[fx]);
+  if(SERIO[fx])return;
+  if(fx==='leaf'){for(let k=0;k<3;k++)setTimeout(()=>spawn(svg,p.x+(Math.random()-.5)*40,p.y,`<ellipse rx="7" ry="3" fill="#4f9a4a"/>`),k*90);return}
+  const n=fx==='light'?9:5;
+  for(let k=0;k<n;k++){
+    const dx=(Math.random()-.5)*(fx==='light'?120:60),dy=(Math.random()-.5)*24;
+    const shape=fx==='hearts'||(fx==='baby'&&k%2)?`<path d="${heartPath}" fill="${['#e85a6a','#f08a9a','#ff6f91'][k%3]}" transform="scale(1.3)"/>`
+      :fx==='sing'||fx==='vamos'?`<g transform="scale(1.1)">${notaP(['#c8573a','#7b4aa8','#2f8a7a'][k%3])}</g>`
+      :`<path d="${starPath(7+Math.random()*4)}" fill="${['#ffe27a','#fff3b0','#ffc94d'][k%3]}"/>`;
+    setTimeout(()=>spawn(svg,p.x+dx,p.y+dy,shape),k*60);
+  }
+});
+
+/* ---------- abrir desde el enlace ---------- */
+const m=/^#cuento-([1-5])$/.exec(location.hash);if(m)openStory(+m[1]-1);
+}
+</script>
+<script>
+/* ---------- código de regalo e instalación ---------- */
+{
+const HASHES=["c7c3f48c07df96171b17", "8729b3f399d1cb922527", "9c79d957ce9f8b0299ac", "b4e8948908f43801be1b", "7613c5244b670b180a4d", "1f0db5a1293a65522afd", "165e8bcdca6810849ea0", "6658f813ddfa42511868", "d5ab3bbed826d8da0b5a", "3243f4d67a3894103cc6", "09a2da32689c327d64d5", "d70e8c4f36baf02bc894", "2d43459bfff696598cc0", "62615991a2e22c8447ae", "0e18d087236a52d5d1d6", "b5f2fa4a5c7606693861", "2be282c15d987d2fdb2f", "15576c228aa6f3a3d7fe", "ff9caea8d46d930bf48a", "5e23a136385a8f2ad0c7"];
+const SALT='cuentos-jesus-2026',KEY='cuentos-codigo';
+const norm=c=>c.toUpperCase().normalize('NFD').replace(/[^A-Z0-9]/g,'');
+const hash=async c=>{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(SALT+norm(c)));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,20)};
+const open=()=>document.body.classList.remove('locked');
+let saved=null;try{saved=localStorage.getItem(KEY)}catch(e){}
+if(saved&&HASHES.includes(saved))open();
+const form=document.getElementById('codeForm'),inp=document.getElementById('code'),err=document.getElementById('err');
+form.addEventListener('submit',async e=>{
+  e.preventDefault();err.textContent='';
+  let h='';try{h=await hash(inp.value)}catch(x){err.textContent='Este teléfono no pudo revisar el código. Abre el enlace en Safari o Chrome.';return}
+  if(HASHES.includes(h)){try{localStorage.setItem(KEY,h)}catch(x){}open()}
+  else err.textContent='Ese código no funciona. Revísalo con quien te regaló la app.';
+});
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const how=document.getElementById('how');
+if(!standalone){
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  how.hidden=false;
+  how.innerHTML=ios
+   ?'<b>Primero instálala en tu iPhone:</b><ol><li>Abre este enlace en <b>Safari</b>.</li><li>Toca el botón <b>Compartir</b> (el cuadro con la flecha).</li><li>Toca <b>Agregar a inicio</b> y luego <b>Agregar</b>.</li><li>Abre la app desde su ícono y escribe tu código ahí.</li></ol>'
+   :'<b>Primero instálala en tu teléfono:</b><ol><li>Abre este enlace en <b>Chrome</b>.</li><li>Toca el menú <b>⋮</b> y luego <b>Instalar app</b> o <b>Agregar a pantalla principal</b>.</li><li>Abre la app desde su ícono y escribe tu código ahí.</li></ol>';
+  let deferred=null;
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;
+    if(document.getElementById('install'))return;
+    const b=document.createElement('button');b.id='install';b.type='button';b.textContent='Instalar la app';
+    b.onclick=async()=>{b.remove();deferred.prompt();try{await deferred.userChoice}catch(x){}deferred=null};
+    how.prepend(b)});
+}
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
