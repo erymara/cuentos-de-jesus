@@ -59,6 +59,7 @@ body.story .home{display:none}
 body.home .deck,body.home .nav,body.home .read,body.home .back{display:none}
 .home h1{margin:0 auto 4px;max-width:900px;text-align:center;color:#fff6e3;font-size:clamp(32px,8vw,56px);line-height:1.05;font-weight:700}
 .home .lead{margin:0 auto 20px;text-align:center;color:#ffe2a8;font-size:clamp(18px,4.6vw,24px);font-weight:500}
+.home .credit{margin:22px 0 4px;text-align:center;font-size:15px;opacity:.75}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:16px;max-width:1000px;margin:0 auto}
 .tile{display:flex;flex-direction:column;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:0;border-radius:24px;padding:0;overflow:hidden;cursor:pointer;box-shadow:0 6px 0 #c9922a,0 10px 24px rgba(0,0,0,.3);transition:transform .15s}
 .tile:active{transform:translateY(4px);box-shadow:0 2px 0 #c9922a}
@@ -204,6 +205,7 @@ body.locked .move,body.locked .read,body.locked .back,body.locked .home,body.loc
   <h1>Historias de Jesús para niños</h1>
   <p class="lead">Toca un cuento para empezar</p>
   <div class="grid" id="grid"></div>
+  <p class="credit">Voces: ElevenLabs</p>
 </section>
 <main class="deck" id="deck"></main>
 <nav class="nav">
@@ -1037,7 +1039,7 @@ function openStory(n){
   if(reading){clearTimeout(rt);rt=setTimeout(()=>say(0),450)}
 }
 function showHome(){
-  if(synth)synth.cancel();
+  callar();
   story=-1;deck.innerHTML='';pages=[];
   document.body.className=document.body.className.replace(/\b(home|story)\b/g,'').trim()+' home';
   try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
@@ -1074,17 +1076,33 @@ let reading=false,rt,voz=null;
 const pref=['es-US','es-MX','es-419','es-VE','es-CO','es-AR','es-ES'];
 const pickVoice=()=>{if(!synth)return;const v=synth.getVoices().filter(x=>/^es/i.test(x.lang));voz=pref.map(p=>v.find(x=>x.lang.replace('_','-').toLowerCase()===p.toLowerCase())).find(Boolean)||v[0]||null};
 if(synth){pickVoice();synth.addEventListener?.('voiceschanged',pickVoice)}
-function say(i){
-  if(!synth||!pages[i])return;synth.cancel();
-  document.querySelectorAll('.say.reading').forEach(p=>p.classList.remove('reading'));
+/* voz grabada (audio/cN-PP.mp3); si falta, la voz del teléfono */
+const AU=new Audio();AU.preload='auto';
+const SIL='data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA//NwwAAAAAAAAAAAAEluZm8AAAAPAAAABgAAAykAWlpaWlpaWlpaWlpaWlpaWnt7e3t7e3t7e3t7e3t7e3t7nJycnJycnJycnJycnJycnL29vb29vb29vb29vb29vb293t7e3t7e3t7e3t7e3t7e3t7/////////////////////AAAAAExhdmM2MC4zMQAAAAAAAAAAAAAAACQCowAAAAAAAAMpso+sIAAAAAAAAAAAAAAAAAD/80DEAAAAA0gAAAAATEFNRTMuMTAwVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQsRbAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQMSkAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NCxKMAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NAxKQAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80LEowAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVU=';
+let suelto=false;const soltar=()=>{if(suelto)return;suelto=true;try{AU.src=SIL;AU.play().catch(()=>{})}catch(e){}};
+let tok=0;const cache={};
+const marcar=i=>{document.querySelectorAll('.say.reading').forEach(p=>p.classList.remove('reading'));const p=pages[i]?.querySelector('.say');if(p)p.classList.add('reading');return p};
+function callar(){tok++;try{AU.pause()}catch(e){}if(synth)synth.cancel();document.querySelectorAll('.say.reading').forEach(p=>p.classList.remove('reading'))}
+function telefono(i){
+  if(!synth||!pages[i])return;
   const u=new SpeechSynthesisUtterance(habla[i]);u.lang=voz?.lang||'es-US';if(voz)u.voice=voz;u.rate=.85;u.pitch=1.1;
-  const p=pages[i].querySelector('.say');if(p){p.classList.add('reading');u.onend=()=>p.classList.remove('reading')}
+  const p=marcar(i);if(p)u.onend=()=>p.classList.remove('reading');
   synth.speak(u);
 }
+const archivo=(n,i)=>`audio/c${n+1}-${String(i).padStart(2,'0')}.mp3`;
+const traer=src=>cache[src]||(cache[src]=fetch(src).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>URL.createObjectURL(b)).catch(e=>{delete cache[src];throw e}));
+function say(i){
+  if(!pages[i])return;callar();const t=tok,n=story;
+  traer(archivo(n,i)).then(url=>{
+    if(t!==tok)return;
+    AU.src=url;const p=marcar(i);AU.onended=()=>{if(p)p.classList.remove('reading')};
+    return AU.play().catch(()=>{if(t===tok)telefono(i)});
+  }).catch(()=>{if(t===tok)telefono(i)});
+  if(i+1<pages.length)traer(archivo(n,i+1)).catch(()=>{});
+}
 readBtn.onclick=()=>{
-  if(!synth){readBtn.querySelector('span').textContent='Sin voz';return}
   reading=!reading;readBtn.setAttribute('aria-pressed',reading);
-  if(reading)say(cur);else synth.cancel();
+  if(reading){soltar();say(cur)}else callar();
 };
 
 /* ---------- toques: salto, brillo y sonido ---------- */
